@@ -107,11 +107,14 @@
   .tb-table td.num{text-align:right;}
   .tb-table tr.tb-highlight-row td{background:rgba(163,102,26,0.06);}
   .tb-t-wrap{display:flex;flex-direction:column;gap:26px;}
-  .tb-t-heading{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin:0 0 8px;}
-  .tb-t-table{width:100%;min-width:420px;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+  .tb-title-block{text-align:center;margin-bottom:10px;}
+  .tb-business-name{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:0.02em;}
+  .tb-report-title{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-dim);margin-top:3px;}
+  .tb-report-subtitle{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--gold);letter-spacing:0.08em;text-transform:uppercase;margin-top:3px;}
+  .tb-t-table{width:100%;min-width:420px;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12.5px;table-layout:fixed;}
   .tb-t-table thead th{text-align:center;font-size:10px;letter-spacing:0.08em;color:var(--ink-faint);padding:6px 4px 8px;font-weight:600;border-bottom:2px solid var(--ink);}
   .tb-t-table thead th:last-child{border-left:2px solid var(--ink);}
-  .tb-t-table td{padding:7px 10px;border-bottom:1px solid rgba(32,48,31,0.06);color:var(--ink-dim);vertical-align:top;}
+  .tb-t-table td{padding:7px 10px;border-bottom:1px solid rgba(32,48,31,0.06);color:var(--ink-dim);vertical-align:top;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .tb-t-table td.num{text-align:right;color:var(--ink);white-space:nowrap;}
   .tb-t-table td:nth-child(3){border-left:2px solid var(--ink);}
   .tb-t-table tr.tb-t-total td{border-top:2.5px solid var(--ink);border-bottom:none;font-weight:700;color:var(--ink);padding-top:9px;}
@@ -575,61 +578,114 @@ const TOPICS = {
       poin: [
         "Hutang Lapuk dihapuskan SEPENUHNYA dan TERUS daripada baki Penghutang individu — bukan melalui akaun peruntukan.",
         "Ia hanya direkod apabila terdapat KEPASTIAN munasabah bahawa hutang tidak dapat dikutip (berbeza dengan Hutang Ragu yang bersifat anggaran).",
-        "Perbelanjaan Hutang Lapuk dilaporkan dalam Penyata Pendapatan tahun ia disahkan, walaupun jualan asal mungkin berlaku pada tahun sebelumnya."
+        "Perbelanjaan Hutang Lapuk dilaporkan dalam Penyata Pendapatan tahun ia disahkan, walaupun jualan asal mungkin berlaku pada tahun sebelumnya.",
+        "<b>Hutang Lapuk Pulih</b> berlaku apabila penghutang yang hutangnya SUDAH dihapuskan pada tahun lepas tiba-tiba membayar balik — jumlah yang diterima ini diiktiraf terus sebagai <b>Hasil</b> tahun semasa, BUKAN dikembalikan ke akaun Penghutang asal."
       ]
     },
-    variants:[{
-    key:'default', variantLabel:null,
-    title: "Hutang Lapuk (Bad Debts)",
-    formula: "Dt Hutang Lapuk &nbsp;&nbsp; Kt Penghutang",
-    example: "Penghutang Encik Ali RM500 disahkan tidak dapat dikutip langsung.<br>Hutang ini dihapuskan terus daripada akaun penghutang → <b>Hutang Lapuk RM500</b>",
-    journal: [
-      {side:'Dt', label:'Hutang Lapuk', amount:'RM500', glow:true},
-      {side:'Kt', label:'Penghutang — Encik Ali', amount:'RM500', glow:true}
-    ],
-    ledger: [
-      {name:'Hutang Lapuk', dt:[{label:'Penghutang — En. Ali', amt:'500', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'500'}]},
-      {name:'Penghutang', dt:[{label:'Baki b/b', amt:'10,000'}], kt:[{label:'Hutang Lapuk', amt:'500', glow:true},{label:'Baki h/b', amt:'9,500'}]}
-    ],
-    tb: [
-      {account:'Penghutang', before:'10,000', afterDt:'9,500', afterKt:'—', side:'Dt', glow:true},
-      {account:'Hutang Lapuk', before:'—', afterDt:'500', afterKt:'—', side:'Dt', glow:true}
-    ],
-    fs: {
-      income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'500', glow:true},{label:'Untung Bersih', amt:'29,500'}],
-      balance: [{label:'Aset Semasa', amt:''},{label:'Penghutang', amt:'9,500', glow:true}]
-    },
-    hint: "Hutang Lapuk terus mengurangkan baki Penghutang di Lejar — berbeza dengan Hutang Ragu yang guna akaun peruntukan berasingan.",
-    quiz: {
-      scenario: "Penghutang Puan Siti RM800 disahkan muflis dan tidak dapat dikutip. Baki penghutang asal (sebelum hapus kira) ialah RM12,000.",
-      blanks: [
-        {label:'Amaun Hutang Lapuk dalam Jurnal', correct:800},
-        {label:'Baki h/b akaun Penghutang di Lejar selepas hapus kira', correct:11200},
-        {label:'Baki Penghutang dalam Imbangan Duga Terlaras', correct:11200},
-        {label:'Kesan ke Untung Bersih (berkurang sebanyak RM)', correct:800}
+    variants:[
+    {
+      key:'hapus-kira', variantLabel:'Hutang Lapuk — Dihapuskan', badgeClass:'liability',
+      title: "Hutang Lapuk (Bad Debts Written Off)",
+      formula: "Dt Hutang Lapuk &nbsp;&nbsp; Kt Penghutang",
+      example: "Penghutang Encik Ali RM500 disahkan tidak dapat dikutip langsung.<br>Hutang ini dihapuskan terus daripada akaun penghutang → <b>Hutang Lapuk RM500</b>",
+      journal: [
+        {side:'Dt', label:'Hutang Lapuk', amount:'RM500', glow:true},
+        {side:'Kt', label:'Penghutang — Encik Ali', amount:'RM500', glow:true}
       ],
-      trace: {
-        title: "Rujukan: Penghutang Puan Siti — Baki Asal RM12,000",
-        journal: [
-          {side:'Dt', label:'Hutang Lapuk', amount:'RM800', glow:true},
-          {side:'Kt', label:'Penghutang — Puan Siti', amount:'RM800', glow:true}
+      ledger: [
+        {name:'Hutang Lapuk', dt:[{label:'Penghutang — En. Ali', amt:'500', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'500'}]},
+        {name:'Penghutang', dt:[{label:'Baki b/b', amt:'10,000'}], kt:[{label:'Hutang Lapuk', amt:'500', glow:true},{label:'Baki h/b', amt:'9,500'}]}
+      ],
+      tb: [
+        {account:'Penghutang', before:'10,000', afterDt:'9,500', afterKt:'—', side:'Dt', glow:true},
+        {account:'Hutang Lapuk', before:'—', afterDt:'500', afterKt:'—', side:'Dt', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'500', glow:true},{label:'Untung Bersih', amt:'29,500'}],
+        balance: [{label:'Aset Semasa', amt:''},{label:'Penghutang', amt:'9,500', glow:true}]
+      },
+      hint: "Hutang Lapuk terus mengurangkan baki Penghutang di Lejar — berbeza dengan Hutang Ragu yang guna akaun peruntukan berasingan.",
+      quiz: {
+        scenario: "Penghutang Puan Siti RM800 disahkan muflis dan tidak dapat dikutip. Baki penghutang asal (sebelum hapus kira) ialah RM12,000.",
+        blanks: [
+          {label:'Amaun Hutang Lapuk dalam Jurnal', correct:800},
+          {label:'Baki h/b akaun Penghutang di Lejar selepas hapus kira', correct:11200},
+          {label:'Baki Penghutang dalam Imbangan Duga Terlaras', correct:11200},
+          {label:'Kesan ke Untung Bersih (berkurang sebanyak RM)', correct:800}
         ],
-        ledger: [
-          {name:'Hutang Lapuk', dt:[{label:'Penghutang — Puan Siti', amt:'800', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'800'}]},
-          {name:'Penghutang', dt:[{label:'Baki b/b', amt:'12,000'}], kt:[{label:'Hutang Lapuk', amt:'800', glow:true},{label:'Baki h/b', amt:'11,200'}]}
+        trace: {
+          title: "Rujukan: Penghutang Puan Siti — Baki Asal RM12,000",
+          journal: [
+            {side:'Dt', label:'Hutang Lapuk', amount:'RM800', glow:true},
+            {side:'Kt', label:'Penghutang — Puan Siti', amount:'RM800', glow:true}
+          ],
+          ledger: [
+            {name:'Hutang Lapuk', dt:[{label:'Penghutang — Puan Siti', amt:'800', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'800'}]},
+            {name:'Penghutang', dt:[{label:'Baki b/b', amt:'12,000'}], kt:[{label:'Hutang Lapuk', amt:'800', glow:true},{label:'Baki h/b', amt:'11,200'}]}
+          ],
+          tb: [
+            {account:'Penghutang', before:'12,000', afterDt:'11,200', afterKt:'—', side:'Dt', glow:true},
+            {account:'Hutang Lapuk', before:'—', afterDt:'800', afterKt:'—', side:'Dt', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'800', glow:true},{label:'Untung Bersih', amt:'29,200'}],
+            balance: [{label:'Aset Semasa', amt:''},{label:'Penghutang', amt:'11,200', glow:true}]
+          },
+          hint: "Hutang Lapuk RM800 dihapuskan terus daripada baki Penghutang asal RM12,000, menghasilkan baki bersih RM11,200 dalam Imbangan Duga Terlaras."
+        }
+      }
+    },
+    {
+      key:'pulih', variantLabel:'Hutang Lapuk Pulih — Hasil',
+      title: "Hutang Lapuk Pulih (Bad Debts Recovered)",
+      formula: "Dt Bank &nbsp;&nbsp; Kt Hutang Lapuk Pulih",
+      example: "Encik Ali (hutang RM500 telah dihapuskan tahun lepas sebagai Hutang Lapuk) tiba-tiba membayar balik RM500 secara tunai tahun ini.<br>Hutang Lapuk Pulih = <b>RM500</b> (Hasil — ditambah kepada Untung Bersih)",
+      journal: [
+        {side:'Dt', label:'Bank', amount:'RM500', glow:true},
+        {side:'Kt', label:'Hutang Lapuk Pulih', amount:'RM500', glow:true}
+      ],
+      ledger: [
+        {name:'Hutang Lapuk Pulih', dt:[{label:'Baki d/k → P.Pendapatan', amt:'500'}], kt:[{label:'Bank', amt:'500', glow:true}]},
+        {name:'Bank', dt:[{label:'Hutang Lapuk Pulih', amt:'500', glow:true}], kt:[]}
+      ],
+      tb: [
+        {account:'Hutang Lapuk Pulih', before:'—', afterDt:'—', afterKt:'500', side:'Kt', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hutang Lapuk Pulih', amt:'500', glow:true},{label:'Untung Bersih', amt:'30,500'}],
+        balance: [{label:'Bank (meningkat)', amt:'500', glow:true}]
+      },
+      hint: "Hutang Lapuk Pulih ialah HASIL — walaupun penghutang asal sudah dihapuskan daripada buku, apabila dia membayar balik, jumlah itu diiktiraf terus sebagai pendapatan tahun semasa, BUKAN dikembalikan ke akaun Penghutang.",
+      quiz: {
+        scenario: "Puan Siti (hutang RM800 telah dihapuskan sebagai Hutang Lapuk tahun lepas) tiba-tiba membayar balik RM800 secara tunai pada tahun semasa.",
+        blanks: [
+          {label:'Amaun Hutang Lapuk Pulih dalam Jurnal (Kt)', correct:800},
+          {label:'Baki h/b akaun Hutang Lapuk Pulih di Lejar', correct:800},
+          {label:'Baki Hutang Lapuk Pulih (Kt) dalam Imbangan Duga Terlaras', correct:800},
+          {label:'Kesan ke Untung Bersih (bertambah sebanyak RM)', correct:800}
         ],
-        tb: [
-          {account:'Penghutang', before:'12,000', afterDt:'11,200', afterKt:'—', side:'Dt', glow:true},
-          {account:'Hutang Lapuk', before:'—', afterDt:'800', afterKt:'—', side:'Dt', glow:true}
-        ],
-        fs: {
-          income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'800', glow:true},{label:'Untung Bersih', amt:'29,200'}],
-          balance: [{label:'Aset Semasa', amt:''},{label:'Penghutang', amt:'11,200', glow:true}]
-        },
-        hint: "Hutang Lapuk RM800 dihapuskan terus daripada baki Penghutang asal RM12,000, menghasilkan baki bersih RM11,200 dalam Imbangan Duga Terlaras."
+        trace: {
+          title: "Rujukan: Puan Siti — Hutang Lapuk Pulih RM800",
+          journal: [
+            {side:'Dt', label:'Bank', amount:'RM800', glow:true},
+            {side:'Kt', label:'Hutang Lapuk Pulih', amount:'RM800', glow:true}
+          ],
+          ledger: [
+            {name:'Hutang Lapuk Pulih', dt:[{label:'Baki d/k → P.Pendapatan', amt:'800'}], kt:[{label:'Bank', amt:'800', glow:true}]},
+            {name:'Bank', dt:[{label:'Hutang Lapuk Pulih', amt:'800', glow:true}], kt:[]}
+          ],
+          tb: [
+            {account:'Hutang Lapuk Pulih', before:'—', afterDt:'—', afterKt:'800', side:'Kt', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hutang Lapuk Pulih', amt:'800', glow:true},{label:'Untung Bersih', amt:'30,800'}],
+            balance: [{label:'Bank (meningkat)', amt:'800', glow:true}]
+          },
+          hint: "RM800 yang diterima daripada penghutang yang telah dihapuskan diiktiraf sebagai Hasil (Hutang Lapuk Pulih) dalam Penyata Pendapatan tahun semasa, bukan mengembalikan baki Penghutang."
+        }
       }
     }
-  }]},
+  ]},
 
   hutangragu: {
     label:"Hutang Ragu",
@@ -638,62 +694,117 @@ const TOPICS = {
       mengapa: "Prinsip Berhemat sekali lagi menjadi asas — perniagaan perlu bersedia menghadapi kemungkinan sebahagian penghutang gagal membayar, supaya nilai Penghutang di Kunci Kira-kira tidak terlebih nyata (overstated). Hanya PERUBAHAN dalam peruntukan (bukan jumlah penuh) yang menjejaskan Untung Bersih tahun semasa.",
       poin: [
         "Peruntukan dikira sebagai peratusan (%) daripada baki Penghutang SELEPAS hutang lapuk dihapuskan.",
-        "Hanya <b>tambahan/pengurangan peruntukan</b> (perbezaan antara peruntukan baharu dan peruntukan sedia ada) direkod sebagai Perbelanjaan/Hasil dalam Penyata Pendapatan.",
-        "Jumlah PENUH peruntukan ditolak daripada baki Penghutang di Kunci Kira-kira untuk mendapatkan 'Baki Bersih Penghutang'."
+        "Hanya <b>tambahan/pengurangan peruntukan</b> (perbezaan antara peruntukan baharu dan peruntukan sedia ada) direkod sebagai Perbelanjaan/Hasil dalam Penyata Pendapatan — bukan jumlah penuh peruntukan.",
+        "Jika Peruntukan Baharu &gt; Peruntukan Sedia Ada → <b>Perbelanjaan</b> (Untung Bersih berkurang). Jika Peruntukan Baharu &lt; Peruntukan Sedia Ada → <b>Hasil</b> (Untung Bersih bertambah).",
+        "Jumlah PENUH peruntukan (bukan hanya perubahannya) ditolak daripada baki Penghutang di Kunci Kira-kira untuk mendapatkan 'Baki Bersih Penghutang'."
       ]
     },
-    variants:[{
-    key:'default', variantLabel:null,
-    title: "Peruntukan Hutang Ragu (Provision for Doubtful Debts)",
-    formula: "Peruntukan = % × Baki Penghutang (selepas hutang lapuk)",
-    example: "Baki penghutang selepas hutang lapuk RM9,500, kadar 5% → peruntukan diperlukan RM475. Peruntukan sedia ada RM300.<br>Tambahan Perbelanjaan = 475 − 300 = <b>RM175</b>",
-    journal: [
-      {side:'Dt', label:'Perbelanjaan Hutang Ragu', amount:'RM175', glow:true},
-      {side:'Kt', label:'Peruntukan Hutang Ragu', amount:'RM175', glow:true}
-    ],
-    ledger: [
-      {name:'Perbelanjaan Hutang Ragu', dt:[{label:'Peruntukan Hutang Ragu', amt:'175', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'175'}]},
-      {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'475'}], kt:[{label:'Baki b/b', amt:'300'},{label:'Perbelanjaan H.Ragu', amt:'175', glow:true}]}
-    ],
-    tb: [
-      {account:'Peruntukan Hutang Ragu', before:'300', afterDt:'—', afterKt:'475', side:'Kt', glow:true},
-      {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'175', afterKt:'—', side:'Dt', glow:true}
-    ],
-    fs: {
-      income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'175', glow:true},{label:'Untung Bersih', amt:'29,825'}],
-      balance: [{label:'Penghutang', amt:'9,500'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'475', glow:true},{label:'Baki Bersih Penghutang', amt:'9,025'}]
-    },
-    hint: "Hanya PERUBAHAN peruntukan (RM175) masuk Penyata Pendapatan. Tetapi jumlah PENUH peruntukan (RM475) ditolak daripada Penghutang di Kunci Kira-kira.",
-    quiz: {
-      scenario: "Baki penghutang selepas hutang lapuk RM8,000. Kadar peruntukan hutang ragu 4% (= RM320). Peruntukan sedia ada RM250.",
-      blanks: [
-        {label:'Tambahan Perbelanjaan Hutang Ragu dalam Jurnal', correct:70},
-        {label:'Baki h/b akaun Peruntukan Hutang Ragu di Lejar', correct:320},
-        {label:'Baki Peruntukan Hutang Ragu (Kt) dalam Imbangan Duga Terlaras', correct:320},
-        {label:'Baki Bersih Penghutang dalam Kunci Kira-kira', correct:7680}
+    variants:[
+    {
+      key:'peningkatan', variantLabel:'Peningkatan Peruntukan — Perbelanjaan', badgeClass:'liability',
+      title: "Peruntukan Hutang Ragu — Peningkatan (Perbelanjaan)",
+      formula: "Tambahan Perbelanjaan = Peruntukan Baharu − Peruntukan Sedia Ada (apabila Peruntukan Baharu LEBIH TINGGI)",
+      example: "Baki penghutang selepas hutang lapuk RM9,500, kadar 5% → peruntukan diperlukan RM475. Peruntukan sedia ada RM300.<br>Tambahan Perbelanjaan = 475 − 300 = <b>RM175</b>",
+      journal: [
+        {side:'Dt', label:'Perbelanjaan Hutang Ragu', amount:'RM175', glow:true},
+        {side:'Kt', label:'Peruntukan Hutang Ragu', amount:'RM175', glow:true}
       ],
-      trace: {
-        title: "Rujukan: Penghutang RM8,000 / Kadar 4% / Peruntukan Sedia Ada RM250",
-        journal: [
-          {side:'Dt', label:'Perbelanjaan Hutang Ragu', amount:'RM70', glow:true},
-          {side:'Kt', label:'Peruntukan Hutang Ragu', amount:'RM70', glow:true}
+      ledger: [
+        {name:'Perbelanjaan Hutang Ragu', dt:[{label:'Peruntukan Hutang Ragu', amt:'175', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'175'}]},
+        {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'475'}], kt:[{label:'Baki b/b', amt:'300'},{label:'Perbelanjaan H.Ragu', amt:'175', glow:true}]}
+      ],
+      tb: [
+        {account:'Peruntukan Hutang Ragu', before:'300', afterDt:'—', afterKt:'475', side:'Kt', glow:true},
+        {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'175', afterKt:'—', side:'Dt', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'175', glow:true},{label:'Untung Bersih', amt:'29,825'}],
+        balance: [{label:'Penghutang', amt:'9,500'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'475', glow:true},{label:'Baki Bersih Penghutang', amt:'9,025'}]
+      },
+      hint: "Hanya PERUBAHAN peruntukan (RM175) masuk Penyata Pendapatan. Tetapi jumlah PENUH peruntukan (RM475) ditolak daripada Penghutang di Kunci Kira-kira.",
+      quiz: {
+        scenario: "Baki penghutang selepas hutang lapuk RM8,000. Kadar peruntukan hutang ragu 4% (= RM320). Peruntukan sedia ada RM250.",
+        blanks: [
+          {label:'Tambahan Perbelanjaan Hutang Ragu dalam Jurnal', correct:70},
+          {label:'Baki h/b akaun Peruntukan Hutang Ragu di Lejar', correct:320},
+          {label:'Baki Peruntukan Hutang Ragu (Kt) dalam Imbangan Duga Terlaras', correct:320},
+          {label:'Baki Bersih Penghutang dalam Kunci Kira-kira', correct:7680}
         ],
-        ledger: [
-          {name:'Perbelanjaan Hutang Ragu', dt:[{label:'Peruntukan Hutang Ragu', amt:'70', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'70'}]},
-          {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'320'}], kt:[{label:'Baki b/b', amt:'250'},{label:'Perbelanjaan H.Ragu', amt:'70', glow:true}]}
+        trace: {
+          title: "Rujukan: Penghutang RM8,000 / Kadar 4% / Peruntukan Sedia Ada RM250",
+          journal: [
+            {side:'Dt', label:'Perbelanjaan Hutang Ragu', amount:'RM70', glow:true},
+            {side:'Kt', label:'Peruntukan Hutang Ragu', amount:'RM70', glow:true}
+          ],
+          ledger: [
+            {name:'Perbelanjaan Hutang Ragu', dt:[{label:'Peruntukan Hutang Ragu', amt:'70', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'70'}]},
+            {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'320'}], kt:[{label:'Baki b/b', amt:'250'},{label:'Perbelanjaan H.Ragu', amt:'70', glow:true}]}
+          ],
+          tb: [
+            {account:'Peruntukan Hutang Ragu', before:'250', afterDt:'—', afterKt:'320', side:'Kt', glow:true},
+            {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'70', afterKt:'—', side:'Dt', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'70', glow:true},{label:'Untung Bersih', amt:'29,930'}],
+            balance: [{label:'Penghutang', amt:'8,000'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'320', glow:true},{label:'Baki Bersih Penghutang', amt:'7,680'}]
+          },
+          hint: "Hanya PERUBAHAN (RM70) masuk Penyata Pendapatan, tetapi jumlah PENUH peruntukan (RM320) ditolak daripada Penghutang RM8,000 di Kunci Kira-kira, menghasilkan baki bersih RM7,680."
+        }
+      }
+    },
+    {
+      key:'pengurangan', variantLabel:'Pengurangan Peruntukan — Hasil',
+      title: "Peruntukan Hutang Ragu — Pengurangan (Hasil)",
+      formula: "Hasil Pengurangan = Peruntukan Sedia Ada − Peruntukan Baharu (apabila Peruntukan Baharu LEBIH RENDAH)",
+      example: "Baki penghutang selepas hutang lapuk RM6,000, kadar 5% → peruntukan diperlukan RM300. Peruntukan sedia ada RM475.<br>Hasil Pengurangan = 475 − 300 = <b>RM175</b>",
+      journal: [
+        {side:'Dt', label:'Peruntukan Hutang Ragu', amount:'RM175', glow:true},
+        {side:'Kt', label:'Hasil Pengurangan Hutang Ragu', amount:'RM175', glow:true}
+      ],
+      ledger: [
+        {name:'Peruntukan Hutang Ragu', dt:[{label:'Hasil Pengurangan H.Ragu', amt:'175', glow:true},{label:'Baki h/b', amt:'300'}], kt:[{label:'Baki b/b', amt:'475'}]},
+        {name:'Hasil Pengurangan Hutang Ragu', dt:[{label:'Baki d/k → P.Pendapatan', amt:'175'}], kt:[{label:'Peruntukan Hutang Ragu', amt:'175', glow:true}]}
+      ],
+      tb: [
+        {account:'Peruntukan Hutang Ragu', before:'475', afterDt:'—', afterKt:'300', side:'Kt', glow:true},
+        {account:'Hasil Pengurangan Hutang Ragu', before:'—', afterDt:'—', afterKt:'175', side:'Kt', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Pengurangan Hutang Ragu', amt:'175', glow:true},{label:'Untung Bersih', amt:'30,175'}],
+        balance: [{label:'Penghutang', amt:'6,000'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'300', glow:true},{label:'Baki Bersih Penghutang', amt:'5,700'}]
+      },
+      hint: "Apabila Peruntukan Baharu diperlukan LEBIH RENDAH daripada Peruntukan Sedia Ada, lebihan itu 'dipulangkan' sebagai HASIL dalam Penyata Pendapatan — menambah Untung Bersih, bukan menguranginya.",
+      quiz: {
+        scenario: "Baki penghutang selepas hutang lapuk RM10,000. Kadar peruntukan hutang ragu 3% (= RM300). Peruntukan sedia ada RM450.",
+        blanks: [
+          {label:'Hasil Pengurangan Hutang Ragu dalam Jurnal', correct:150},
+          {label:'Baki h/b akaun Peruntukan Hutang Ragu di Lejar', correct:300},
+          {label:'Baki Peruntukan Hutang Ragu (Kt) dalam Imbangan Duga Terlaras', correct:300},
+          {label:'Baki Bersih Penghutang dalam Kunci Kira-kira', correct:9700}
         ],
-        tb: [
-          {account:'Peruntukan Hutang Ragu', before:'250', afterDt:'—', afterKt:'320', side:'Kt', glow:true},
-          {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'70', afterKt:'—', side:'Dt', glow:true}
-        ],
-        fs: {
-          income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'70', glow:true},{label:'Untung Bersih', amt:'29,930'}],
-          balance: [{label:'Penghutang', amt:'8,000'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'320', glow:true},{label:'Baki Bersih Penghutang', amt:'7,680'}]
-        },
-        hint: "Hanya PERUBAHAN (RM70) masuk Penyata Pendapatan, tetapi jumlah PENUH peruntukan (RM320) ditolak daripada Penghutang RM8,000 di Kunci Kira-kira, menghasilkan baki bersih RM7,680."
+        trace: {
+          title: "Rujukan: Penghutang RM10,000 / Kadar 3% / Peruntukan Sedia Ada RM450",
+          journal: [
+            {side:'Dt', label:'Peruntukan Hutang Ragu', amount:'RM150', glow:true},
+            {side:'Kt', label:'Hasil Pengurangan Hutang Ragu', amount:'RM150', glow:true}
+          ],
+          ledger: [
+            {name:'Peruntukan Hutang Ragu', dt:[{label:'Hasil Pengurangan H.Ragu', amt:'150', glow:true},{label:'Baki h/b', amt:'300'}], kt:[{label:'Baki b/b', amt:'450'}]},
+            {name:'Hasil Pengurangan Hutang Ragu', dt:[{label:'Baki d/k → P.Pendapatan', amt:'150'}], kt:[{label:'Peruntukan Hutang Ragu', amt:'150', glow:true}]}
+          ],
+          tb: [
+            {account:'Peruntukan Hutang Ragu', before:'450', afterDt:'—', afterKt:'300', side:'Kt', glow:true},
+            {account:'Hasil Pengurangan Hutang Ragu', before:'—', afterDt:'—', afterKt:'150', side:'Kt', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Pengurangan Hutang Ragu', amt:'150', glow:true},{label:'Untung Bersih', amt:'30,150'}],
+            balance: [{label:'Penghutang', amt:'10,000'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'300', glow:true},{label:'Baki Bersih Penghutang', amt:'9,700'}]
+          },
+          hint: "Peruntukan sedia ada RM450 melebihi keperluan baharu RM300, jadi lebihan RM150 dikreditkan sebagai Hasil (bukan didebitkan sebagai Perbelanjaan), dan baki Peruntukan h/b diturunkan kepada RM300."
+        }
       }
     }
-  }]},
+  ]},
 
   pelupusan: {
     label:"Pelupusan Aset",
@@ -857,7 +968,7 @@ function tbSplitSide(tbRows, phase){
   return {debit, credit};
 }
 
-function tbTBlock(heading, sideData){
+function tbTBlock(subtitle, sideData){
   const maxLen = Math.max(sideData.debit.length, sideData.credit.length, 1);
   let rows = '';
   for(let i=0;i<maxLen;i++){
@@ -873,9 +984,14 @@ function tbTBlock(heading, sideData){
   const cTotal = sumAmt(sideData.credit);
   rows += `<tr class="tb-t-total"><td>JUMLAH</td><td class="num">${fmtNum(dTotal)}</td><td>JUMLAH</td><td class="num">${fmtNum(cTotal)}</td></tr>`;
   return `<div class="tb-t-block">
-      <div class="tb-t-heading">${heading}</div>
+      <div class="tb-title-block">
+        <div class="tb-business-name">Nama Perniagaan .......................</div>
+        <div class="tb-report-title">Imbangan Duga pada 31 Disember 20XX</div>
+        <div class="tb-report-subtitle">${subtitle}</div>
+      </div>
       <div class="t-table-wrap">
         <table class="tb-t-table">
+          <colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
           <thead><tr><th colspan="2">DEBIT</th><th colspan="2">KREDIT</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
@@ -905,8 +1021,8 @@ function renderStageTabs(uniqueId, v){
   const ledgerHtml = `<div class="t-accounts">` + v.ledger.map(acc => tAccountTable(acc)).join('') + `</div>`;
 
   const tbHtml = `<div class="tb-t-wrap">
-    ${tbTBlock('Imbangan Duga — Sebelum Pelarasan', tbSplitSide(v.tb,'before'))}
-    ${tbTBlock('Imbangan Duga — Selepas Pelarasan', tbSplitSide(v.tb,'after'))}
+    ${tbTBlock('Sebelum Pelarasan', tbSplitSide(v.tb,'before'))}
+    ${tbTBlock('Selepas Pelarasan', tbSplitSide(v.tb,'after'))}
   </div>
   <p class="hint" style="margin-top:14px;">↳ ● menandakan baki yang terjejas oleh catatan pelarasan ini. Hanya akaun berkaitan ditunjukkan (petikan daripada Imbangan Duga penuh), jadi jumlah Debit &amp; Kredit di atas bukan jumlah keseluruhan buku.</p>`;
 
