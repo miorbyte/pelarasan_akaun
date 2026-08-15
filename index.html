@@ -106,6 +106,16 @@
   .tb-table td{padding:8px 10px;border-bottom:1px solid rgba(32,48,31,0.06);}
   .tb-table td.num{text-align:right;}
   .tb-table tr.tb-highlight-row td{background:rgba(163,102,26,0.06);}
+  .tb-t-wrap{display:flex;flex-direction:column;gap:26px;}
+  .tb-t-heading{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin:0 0 8px;}
+  .tb-t-table{width:100%;min-width:420px;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+  .tb-t-table thead th{text-align:center;font-size:10px;letter-spacing:0.08em;color:var(--ink-faint);padding:6px 4px 8px;font-weight:600;border-bottom:2px solid var(--ink);}
+  .tb-t-table thead th:last-child{border-left:2px solid var(--ink);}
+  .tb-t-table td{padding:7px 10px;border-bottom:1px solid rgba(32,48,31,0.06);color:var(--ink-dim);vertical-align:top;}
+  .tb-t-table td.num{text-align:right;color:var(--ink);white-space:nowrap;}
+  .tb-t-table td:nth-child(3){border-left:2px solid var(--ink);}
+  .tb-t-table tr.tb-t-total td{border-top:2.5px solid var(--ink);border-bottom:none;font-weight:700;color:var(--ink);padding-top:9px;}
+  .tb-t-table tr.tb-t-total td:nth-child(3){border-left:2px solid var(--ink);}
   .fs-cols{display:flex;gap:24px;flex-wrap:wrap;}
   .fs-col{flex:1;min-width:230px;}
   .fs-col h4{font-family:'JetBrains Mono',monospace;font-size:12.5px;margin:0 0 10px;}
@@ -222,9 +232,9 @@ const TOPICS = {
         {name:'Susut Nilai Terkumpul — Kenderaan', dt:[{label:'Baki h/b', amt:'11,600'}], kt:[{label:'Baki b/b', amt:'8,000'},{label:'Perbelanjaan S.Nilai', amt:'3,600', glow:true}]}
       ],
       tb: [
-        {account:'Kenderaan (Kos)', before:'15,000', afterDt:'15,000', afterKt:'—'},
-        {account:'Susut Nilai Terkumpul', before:'8,000', afterDt:'—', afterKt:'11,600', glow:true},
-        {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'3,600', afterKt:'—', glow:true}
+        {account:'Kenderaan (Kos)', before:'15,000', afterDt:'15,000', afterKt:'—', side:'Dt'},
+        {account:'Susut Nilai Terkumpul', before:'8,000', afterDt:'—', afterKt:'11,600', side:'Kt', glow:true},
+        {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'3,600', afterKt:'—', side:'Dt', glow:true}
       ],
       fs: {
         income: [{label:'Untung Kasar', amt:'42,000'},{label:'(Tolak) Susut Nilai Kenderaan', amt:'3,600', glow:true},{label:'Untung Bersih', amt:'38,400'}],
@@ -250,9 +260,9 @@ const TOPICS = {
             {name:'Susut Nilai Terkumpul — Mesin', dt:[{label:'Baki h/b', amt:'3,000'}], kt:[{label:'Perbelanjaan S.Nilai', amt:'3,000', glow:true}]}
           ],
           tb: [
-            {account:'Mesin (Kos)', before:'15,000', afterDt:'15,000', afterKt:'—'},
-            {account:'Susut Nilai Terkumpul', before:'—', afterDt:'—', afterKt:'3,000', glow:true},
-            {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'3,000', afterKt:'—', glow:true}
+            {account:'Mesin (Kos)', before:'15,000', afterDt:'15,000', afterKt:'—', side:'Dt'},
+            {account:'Susut Nilai Terkumpul', before:'—', afterDt:'—', afterKt:'3,000', side:'Kt', glow:true},
+            {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'3,000', afterKt:'—', side:'Dt', glow:true}
           ],
           fs: {
             income: [{label:'Untung Kasar', amt:'40,000'},{label:'(Tolak) Susut Nilai Mesin', amt:'3,000', glow:true},{label:'Untung Bersih', amt:'37,000'}],
@@ -278,9 +288,9 @@ const TOPICS = {
         {name:'Susut Nilai Terkumpul — Mesin Kilang', dt:[{label:'Baki h/b', amt:'5,000'}], kt:[{label:'Perbelanjaan S.Nilai', amt:'5,000', glow:true}]}
       ],
       tb: [
-        {account:'Mesin Kilang (Kos)', before:'25,000', afterDt:'25,000', afterKt:'—'},
-        {account:'Susut Nilai Terkumpul', before:'—', afterDt:'—', afterKt:'5,000', glow:true},
-        {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'5,000', afterKt:'—', glow:true}
+        {account:'Mesin Kilang (Kos)', before:'25,000', afterDt:'25,000', afterKt:'—', side:'Dt'},
+        {account:'Susut Nilai Terkumpul', before:'—', afterDt:'—', afterKt:'5,000', side:'Kt', glow:true},
+        {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'5,000', afterKt:'—', side:'Dt', glow:true}
       ],
       fs: {
         income: [{label:'Untung Kasar', amt:'42,000'},{label:'(Tolak) Susut Nilai Mesin Kilang', amt:'5,000', glow:true},{label:'Untung Bersih', amt:'37,000'}],
@@ -306,9 +316,9 @@ const TOPICS = {
             {name:'Susut Nilai Terkumpul — Mesin', dt:[{label:'Baki h/b', amt:'16,000'}], kt:[{label:'Baki b/b', amt:'8,000'},{label:'Perbelanjaan S.Nilai', amt:'8,000', glow:true}]}
           ],
           tb: [
-            {account:'Mesin (Kos)', before:'40,000', afterDt:'40,000', afterKt:'—'},
-            {account:'Susut Nilai Terkumpul', before:'8,000', afterDt:'—', afterKt:'16,000', glow:true},
-            {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'8,000', afterKt:'—', glow:true}
+            {account:'Mesin (Kos)', before:'40,000', afterDt:'40,000', afterKt:'—', side:'Dt'},
+            {account:'Susut Nilai Terkumpul', before:'8,000', afterDt:'—', afterKt:'16,000', side:'Kt', glow:true},
+            {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'8,000', afterKt:'—', side:'Dt', glow:true}
           ],
           fs: {
             income: [{label:'Untung Kasar', amt:'40,000'},{label:'(Tolak) Susut Nilai Mesin', amt:'8,000', glow:true},{label:'Untung Bersih', amt:'32,000'}],
@@ -346,8 +356,8 @@ const TOPICS = {
         {name:'Sewa Terakru', dt:[{label:'Baki h/b', amt:'2,000'}], kt:[{label:'Perbelanjaan Sewa', amt:'2,000', glow:true}]}
       ],
       tb: [
-        {account:'Perbelanjaan Sewa', before:'10,000', afterDt:'12,000', afterKt:'—', glow:true},
-        {account:'Sewa Terakru', before:'—', afterDt:'—', afterKt:'2,000', glow:true}
+        {account:'Perbelanjaan Sewa', before:'10,000', afterDt:'12,000', afterKt:'—', side:'Dt', glow:true},
+        {account:'Sewa Terakru', before:'—', afterDt:'—', afterKt:'2,000', side:'Kt', glow:true}
       ],
       fs: {
         income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Sewa', amt:'12,000', glow:true},{label:'Untung Bersih', amt:'18,000'}],
@@ -373,8 +383,8 @@ const TOPICS = {
             {name:'Gaji Terakru', dt:[{label:'Baki h/b', amt:'800'}], kt:[{label:'Perbelanjaan Gaji', amt:'800', glow:true}]}
           ],
           tb: [
-            {account:'Perbelanjaan Gaji', before:'3,200', afterDt:'4,000', afterKt:'—', glow:true},
-            {account:'Gaji Terakru', before:'—', afterDt:'—', afterKt:'800', glow:true}
+            {account:'Perbelanjaan Gaji', before:'3,200', afterDt:'4,000', afterKt:'—', side:'Dt', glow:true},
+            {account:'Gaji Terakru', before:'—', afterDt:'—', afterKt:'800', side:'Kt', glow:true}
           ],
           fs: {
             income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Gaji', amt:'4,000', glow:true},{label:'Untung Bersih', amt:'26,000'}],
@@ -398,8 +408,8 @@ const TOPICS = {
         {name:'Hasil Komisen Terakru', dt:[{label:'Hasil Komisen', amt:'3,000', glow:true}], kt:[{label:'Baki h/b', amt:'3,000'}]}
       ],
       tb: [
-        {account:'Hasil Komisen', before:'9,000', afterDt:'—', afterKt:'12,000', glow:true},
-        {account:'Hasil Komisen Terakru', before:'—', afterDt:'3,000', afterKt:'—', glow:true}
+        {account:'Hasil Komisen', before:'9,000', afterDt:'—', afterKt:'12,000', side:'Kt', glow:true},
+        {account:'Hasil Komisen Terakru', before:'—', afterDt:'3,000', afterKt:'—', side:'Dt', glow:true}
       ],
       fs: {
         income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Komisen', amt:'12,000', glow:true},{label:'Untung Bersih', amt:'42,000'}],
@@ -425,8 +435,8 @@ const TOPICS = {
             {name:'Faedah Terakru', dt:[{label:'Hasil Faedah', amt:'600', glow:true}], kt:[{label:'Baki h/b', amt:'600'}]}
           ],
           tb: [
-            {account:'Hasil Faedah', before:'900', afterDt:'—', afterKt:'1,500', glow:true},
-            {account:'Faedah Terakru', before:'—', afterDt:'600', afterKt:'—', glow:true}
+            {account:'Hasil Faedah', before:'900', afterDt:'—', afterKt:'1,500', side:'Kt', glow:true},
+            {account:'Faedah Terakru', before:'—', afterDt:'600', afterKt:'—', side:'Dt', glow:true}
           ],
           fs: {
             income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Faedah', amt:'1,500', glow:true},{label:'Untung Bersih', amt:'31,500'}],
@@ -465,8 +475,8 @@ const TOPICS = {
         {name:'Insurans Prabayar', dt:[{label:'Perbelanjaan Insurans', amt:'1,000', glow:true}], kt:[{label:'Baki h/b', amt:'1,000'}]}
       ],
       tb: [
-        {account:'Perbelanjaan Insurans', before:'6,000', afterDt:'5,000', afterKt:'—', glow:true},
-        {account:'Insurans Prabayar', before:'—', afterDt:'1,000', afterKt:'—', glow:true}
+        {account:'Perbelanjaan Insurans', before:'6,000', afterDt:'5,000', afterKt:'—', side:'Dt', glow:true},
+        {account:'Insurans Prabayar', before:'—', afterDt:'1,000', afterKt:'—', side:'Dt', glow:true}
       ],
       fs: {
         income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Insurans', amt:'5,000', glow:true},{label:'Untung Bersih', amt:'25,000'}],
@@ -492,8 +502,8 @@ const TOPICS = {
             {name:'Sewa Prabayar', dt:[{label:'Perbelanjaan Sewa', amt:'6,000', glow:true}], kt:[{label:'Baki h/b', amt:'6,000'}]}
           ],
           tb: [
-            {account:'Perbelanjaan Sewa', before:'9,000', afterDt:'3,000', afterKt:'—', glow:true},
-            {account:'Sewa Prabayar', before:'—', afterDt:'6,000', afterKt:'—', glow:true}
+            {account:'Perbelanjaan Sewa', before:'9,000', afterDt:'3,000', afterKt:'—', side:'Dt', glow:true},
+            {account:'Sewa Prabayar', before:'—', afterDt:'6,000', afterKt:'—', side:'Dt', glow:true}
           ],
           fs: {
             income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Sewa', amt:'3,000', glow:true},{label:'Untung Bersih', amt:'27,000'}],
@@ -517,8 +527,8 @@ const TOPICS = {
         {name:'Hasil Sewa Terdahulu', dt:[{label:'Baki h/b', amt:'6,000'}], kt:[{label:'Hasil Sewa', amt:'6,000', glow:true}]}
       ],
       tb: [
-        {account:'Hasil Sewa', before:'8,000', afterDt:'—', afterKt:'2,000', glow:true},
-        {account:'Hasil Sewa Terdahulu', before:'—', afterDt:'—', afterKt:'6,000', glow:true}
+        {account:'Hasil Sewa', before:'8,000', afterDt:'—', afterKt:'2,000', side:'Kt', glow:true},
+        {account:'Hasil Sewa Terdahulu', before:'—', afterDt:'—', afterKt:'6,000', side:'Kt', glow:true}
       ],
       fs: {
         income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Sewa', amt:'2,000', glow:true},{label:'Untung Bersih', amt:'32,000'}],
@@ -544,8 +554,8 @@ const TOPICS = {
             {name:'Sewa Terdahulu', dt:[{label:'Baki h/b', amt:'4,800'}], kt:[{label:'Hasil Sewa', amt:'4,800', glow:true}]}
           ],
           tb: [
-            {account:'Hasil Sewa', before:'7,200', afterDt:'—', afterKt:'2,400', glow:true},
-            {account:'Sewa Terdahulu', before:'—', afterDt:'—', afterKt:'4,800', glow:true}
+            {account:'Hasil Sewa', before:'7,200', afterDt:'—', afterKt:'2,400', side:'Kt', glow:true},
+            {account:'Sewa Terdahulu', before:'—', afterDt:'—', afterKt:'4,800', side:'Kt', glow:true}
           ],
           fs: {
             income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Sewa', amt:'2,400', glow:true},{label:'Untung Bersih', amt:'32,400'}],
@@ -582,8 +592,8 @@ const TOPICS = {
       {name:'Penghutang', dt:[{label:'Baki b/b', amt:'10,000'}], kt:[{label:'Hutang Lapuk', amt:'500', glow:true},{label:'Baki h/b', amt:'9,500'}]}
     ],
     tb: [
-      {account:'Penghutang', before:'10,000', afterDt:'9,500', afterKt:'—', glow:true},
-      {account:'Hutang Lapuk', before:'—', afterDt:'500', afterKt:'—', glow:true}
+      {account:'Penghutang', before:'10,000', afterDt:'9,500', afterKt:'—', side:'Dt', glow:true},
+      {account:'Hutang Lapuk', before:'—', afterDt:'500', afterKt:'—', side:'Dt', glow:true}
     ],
     fs: {
       income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'500', glow:true},{label:'Untung Bersih', amt:'29,500'}],
@@ -609,8 +619,8 @@ const TOPICS = {
           {name:'Penghutang', dt:[{label:'Baki b/b', amt:'12,000'}], kt:[{label:'Hutang Lapuk', amt:'800', glow:true},{label:'Baki h/b', amt:'11,200'}]}
         ],
         tb: [
-          {account:'Penghutang', before:'12,000', afterDt:'11,200', afterKt:'—', glow:true},
-          {account:'Hutang Lapuk', before:'—', afterDt:'800', afterKt:'—', glow:true}
+          {account:'Penghutang', before:'12,000', afterDt:'11,200', afterKt:'—', side:'Dt', glow:true},
+          {account:'Hutang Lapuk', before:'—', afterDt:'800', afterKt:'—', side:'Dt', glow:true}
         ],
         fs: {
           income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'800', glow:true},{label:'Untung Bersih', amt:'29,200'}],
@@ -646,8 +656,8 @@ const TOPICS = {
       {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'475'}], kt:[{label:'Baki b/b', amt:'300'},{label:'Perbelanjaan H.Ragu', amt:'175', glow:true}]}
     ],
     tb: [
-      {account:'Peruntukan Hutang Ragu', before:'300', afterDt:'—', afterKt:'475', glow:true},
-      {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'175', afterKt:'—', glow:true}
+      {account:'Peruntukan Hutang Ragu', before:'300', afterDt:'—', afterKt:'475', side:'Kt', glow:true},
+      {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'175', afterKt:'—', side:'Dt', glow:true}
     ],
     fs: {
       income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'175', glow:true},{label:'Untung Bersih', amt:'29,825'}],
@@ -673,8 +683,8 @@ const TOPICS = {
           {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'320'}], kt:[{label:'Baki b/b', amt:'250'},{label:'Perbelanjaan H.Ragu', amt:'70', glow:true}]}
         ],
         tb: [
-          {account:'Peruntukan Hutang Ragu', before:'250', afterDt:'—', afterKt:'320', glow:true},
-          {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'70', afterKt:'—', glow:true}
+          {account:'Peruntukan Hutang Ragu', before:'250', afterDt:'—', afterKt:'320', side:'Kt', glow:true},
+          {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'70', afterKt:'—', side:'Dt', glow:true}
         ],
         fs: {
           income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'70', glow:true},{label:'Untung Bersih', amt:'29,930'}],
@@ -715,9 +725,9 @@ const TOPICS = {
       {name:'Akaun Pelupusan Aset — Mesin', dt:[{label:'Mesin (Kos)', amt:'10,000'},{label:'Untung dipindah ke P&L', amt:'800', glow:true}], kt:[{label:'Susut Nilai Terkumpul', amt:'6,000'},{label:'Bank (Jualan)', amt:'4,800'}]}
     ],
     tb: [
-      {account:'Mesin (Kos)', before:'10,000', afterDt:'—', afterKt:'—', glow:true},
-      {account:'Susut Nilai Terkumpul — Mesin', before:'6,000', afterDt:'—', afterKt:'—', glow:true},
-      {account:'Untung atas Pelupusan Aset', before:'—', afterDt:'—', afterKt:'800', glow:true}
+      {account:'Mesin (Kos)', before:'10,000', afterDt:'—', afterKt:'—', side:'Dt', glow:true},
+      {account:'Susut Nilai Terkumpul — Mesin', before:'6,000', afterDt:'—', afterKt:'—', side:'Kt', glow:true},
+      {account:'Untung atas Pelupusan Aset', before:'—', afterDt:'—', afterKt:'800', side:'Kt', glow:true}
     ],
     fs: {
       income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Untung Pelupusan Aset', amt:'800', glow:true},{label:'Untung Bersih', amt:'30,800'}],
@@ -748,9 +758,9 @@ const TOPICS = {
           {name:'Akaun Pelupusan Aset — Kenderaan', dt:[{label:'Kenderaan (Kos)', amt:'8,000'}], kt:[{label:'Susut Nilai Terkumpul', amt:'5,500'},{label:'Bank (Jualan)', amt:'2,000'},{label:'Rugi dipindah drpd P&L', amt:'500', glow:true}]}
         ],
         tb: [
-          {account:'Kenderaan (Kos)', before:'8,000', afterDt:'—', afterKt:'—', glow:true},
-          {account:'Susut Nilai Terkumpul — Kenderaan', before:'5,500', afterDt:'—', afterKt:'—', glow:true},
-          {account:'Rugi atas Pelupusan Aset', before:'—', afterDt:'500', afterKt:'—', glow:true}
+          {account:'Kenderaan (Kos)', before:'8,000', afterDt:'—', afterKt:'—', side:'Dt', glow:true},
+          {account:'Susut Nilai Terkumpul — Kenderaan', before:'5,500', afterDt:'—', afterKt:'—', side:'Kt', glow:true},
+          {account:'Rugi atas Pelupusan Aset', before:'—', afterDt:'500', afterKt:'—', side:'Dt', glow:true}
         ],
         fs: {
           income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Rugi Pelupusan Aset', amt:'500', glow:true},{label:'Untung Bersih', amt:'29,500'}],
@@ -829,6 +839,50 @@ function tAccountTable(acc){
     </div>`;
 }
 
+function tbSplitSide(tbRows, phase){
+  // phase: 'before' atau 'after'. Pulangkan {debit:[...], credit:[...]}
+  // setiap entri {account, amt, glow}
+  const debit = [], credit = [];
+  tbRows.forEach(r=>{
+    if(phase === 'before'){
+      if(r.before === '—') return; // akaun belum wujud sebelum pelarasan
+      const entry = {account:r.account, amt:r.before, glow:false};
+      (r.side === 'Kt' ? credit : debit).push(entry);
+    } else {
+      if(r.afterDt === '—' && r.afterKt === '—') return; // akaun dikeluarkan sepenuhnya (cth. pelupusan aset)
+      if(r.afterDt !== '—') debit.push({account:r.account, amt:r.afterDt, glow:r.glow});
+      if(r.afterKt !== '—') credit.push({account:r.account, amt:r.afterKt, glow:r.glow});
+    }
+  });
+  return {debit, credit};
+}
+
+function tbTBlock(heading, sideData){
+  const maxLen = Math.max(sideData.debit.length, sideData.credit.length, 1);
+  let rows = '';
+  for(let i=0;i<maxLen;i++){
+    const d = sideData.debit[i], c = sideData.credit[i];
+    rows += `<tr>
+      <td>${d ? d.account + (d.glow?' <span style="color:var(--gold);font-size:10px;">●</span>':'') : ''}</td>
+      <td class="num ${d && d.glow ? 'glow':''}">${d ? d.amt : ''}</td>
+      <td>${c ? c.account + (c.glow?' <span style="color:var(--gold);font-size:10px;">●</span>':'') : ''}</td>
+      <td class="num ${c && c.glow ? 'glow':''}">${c ? c.amt : ''}</td>
+    </tr>`;
+  }
+  const dTotal = sumAmt(sideData.debit);
+  const cTotal = sumAmt(sideData.credit);
+  rows += `<tr class="tb-t-total"><td>JUMLAH</td><td class="num">${fmtNum(dTotal)}</td><td>JUMLAH</td><td class="num">${fmtNum(cTotal)}</td></tr>`;
+  return `<div class="tb-t-block">
+      <div class="tb-t-heading">${heading}</div>
+      <div class="t-table-wrap">
+        <table class="tb-t-table">
+          <thead><tr><th colspan="2">DEBIT</th><th colspan="2">KREDIT</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
 function renderDefinisi(def){
   if(!def) return '';
   const poinHtml = (def.poin && def.poin.length) ? `<ul>${def.poin.map(p=>`<li>${p}</li>`).join('')}</ul>` : '';
@@ -850,15 +904,11 @@ function renderStageTabs(uniqueId, v){
 
   const ledgerHtml = `<div class="t-accounts">` + v.ledger.map(acc => tAccountTable(acc)).join('') + `</div>`;
 
-  const tbHtml = `<table class="tb-table">
-    <tr><th>Akaun</th><th>Sebelum</th><th>Selepas (Dt)</th><th>Selepas (Kt)</th></tr>
-    ${v.tb.map(r => `<tr class="${r.glow?'tb-highlight-row':''}">
-      <td>${r.account}${r.before==='—'?' <span style="color:var(--gold);font-size:10px;">(BAHARU)</span>':''}</td>
-      <td class="num">${r.before}</td>
-      <td class="num ${r.glow && r.afterDt!=='—' ? 'glow':''}">${r.afterDt}</td>
-      <td class="num ${r.glow && r.afterKt!=='—' ? 'glow':''}">${r.afterKt}</td>
-    </tr>`).join('')}
-  </table>`;
+  const tbHtml = `<div class="tb-t-wrap">
+    ${tbTBlock('Imbangan Duga — Sebelum Pelarasan', tbSplitSide(v.tb,'before'))}
+    ${tbTBlock('Imbangan Duga — Selepas Pelarasan', tbSplitSide(v.tb,'after'))}
+  </div>
+  <p class="hint" style="margin-top:14px;">↳ ● menandakan baki yang terjejas oleh catatan pelarasan ini. Hanya akaun berkaitan ditunjukkan (petikan daripada Imbangan Duga penuh), jadi jumlah Debit &amp; Kredit di atas bukan jumlah keseluruhan buku.</p>`;
 
   const fsHtml = `<div class="fs-cols">
     <div class="fs-col"><h4>Penyata Pendapatan (petikan)</h4>
