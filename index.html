@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pelarasan Akhir Tahun — Prototaip v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Kertas lejar hijau pucat — palet cerah bertema perakaunan */
+    --navy-deep:#fbfaf5; --navy:#ffffff; --navy-panel:#ffffff; --navy-line: #c9d6c2;
+    --gold:#a3661a; --gold-soft: rgba(163,102,26,0.10);
+    --cyan:#1f7a72; --cyan-soft: rgba(31,122,114,0.10);
+    --ink:#20301f; --ink-dim:#4d5f49; --ink-faint:#8a9a83;
+    --ok:#2f8f5b; --bad:#b3452f; --radius:2px;
+    --ledger:#e7efe1;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--navy-line) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--navy-line) 1px, transparent 1px) 0 0/40px 40px,
+      var(--ledger);
+    background-attachment:local;
+    color:var(--ink); font-family:'Inter',sans-serif; min-height:100vh; padding-bottom:20px;
+  }
+  ::selection{background:var(--gold-soft);color:var(--gold);}
+  .blueprint-header{border-bottom:1px solid var(--navy-line);background:rgba(255,255,255,0.92);padding:18px 28px 14px;position:sticky;top:0;z-index:50;backdrop-filter:blur(6px);}
+  .header-inner{max-width:1180px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .brand{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase;}
+  .brand span{color:var(--ink-faint);}
+  .title-block h1{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:20px;margin:2px 0 0;letter-spacing:0.01em;}
+  .doc-ref{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:0.08em;}
+  .top-nav{max-width:1180px;margin:16px auto 0;display:flex;gap:2px;border:1px solid var(--navy-line);border-radius:var(--radius);overflow:hidden;}
+  .top-nav button{flex:1;background:var(--navy-panel);border:none;border-right:1px solid var(--navy-line);color:var(--ink-dim);font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:0.04em;padding:13px 8px;cursor:pointer;transition:all .15s ease;display:flex;align-items:center;justify-content:center;gap:7px;}
+  .top-nav button:last-child{border-right:none;}
+  .top-nav button .num{color:var(--ink-faint);font-size:11px;}
+  .top-nav button:hover{color:var(--ink);background:rgba(31,122,114,0.06);}
+  .top-nav button.active{color:var(--gold);background:var(--gold-soft);box-shadow: inset 0 -2px 0 var(--gold);}
+  .top-nav button.active .num{color:var(--gold);}
+  main{max-width:1180px;margin:0 auto;padding:26px 28px 60px;}
+  .view{display:none;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;}
+  h2.page-title{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;margin:0 0 4px;}
+  .page-sub{color:var(--ink-dim);font-size:14px;margin:0 0 26px;max-width:660px;line-height:1.6;}
+  .subtab-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;border-bottom:1px solid var(--navy-line);padding-bottom:14px;}
+  .subtab{background:transparent;border:1px solid var(--navy-line);color:var(--ink-dim);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:8px 14px;border-radius:20px;cursor:pointer;transition:all .15s ease;}
+  .subtab:hover{border-color:var(--cyan);color:var(--ink);}
+  .subtab.active{background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan);}
+  .note-panel{display:none;}
+  .note-panel.active{display:block;animation:fade .2s ease;}
+  .formula-box{background:var(--navy);border:1px dashed var(--navy-line);border-radius:var(--radius);padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--gold);margin:16px 0;}
+  .example-box{background:var(--navy-panel);border-left:3px solid var(--cyan);border-radius:0 var(--radius) var(--radius) 0;padding:16px 20px;margin:16px 0;font-size:13.5px;line-height:1.9;color:var(--ink-dim);}
+  .example-box b{color:var(--ink);}
+  .def-box{background:var(--navy-panel);border:1px solid var(--navy-line);border-radius:var(--radius);padding:18px 20px;margin:14px 0 22px;font-size:13.5px;line-height:1.85;color:var(--ink-dim);}
+  .def-box b{color:var(--ink);}
+  .def-box .def-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;display:block;}
+  .def-box ul{margin:8px 0 0;padding-left:18px;}
+  .def-box li{margin-bottom:4px;}
+  .section-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);margin:28px 0 10px;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--navy-line);}
+  .variant-heading{display:flex;align-items:center;gap:10px;margin:0 0 4px;}
+  .variant-badge{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--cyan-soft);color:var(--cyan);padding:4px 10px;border-radius:12px;letter-spacing:0.04em;white-space:nowrap;}
+  .variant-badge.liability{background:rgba(179,69,47,0.10);color:var(--bad);}
+  .variant-heading h3{margin:0;font-size:16px;}
+  .variant-divider{border:none;border-top:1px solid var(--navy-line);margin:34px 0;}
+  .calc{background:var(--navy);border:1px solid var(--navy-line);border-radius:var(--radius);padding:18px;margin-top:16px;}
+  .calc-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .calc-field{flex:1;min-width:130px;}
+  .calc-field label{display:block;font-size:11px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace;margin-bottom:5px;letter-spacing:0.04em;}
+  .calc-field input{width:100%;background:var(--navy-panel);border:1px solid var(--navy-line);color:var(--ink);padding:9px 10px;border-radius:var(--radius);font-family:'JetBrains Mono',monospace;font-size:13px;}
+  .calc-result{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--cyan);border-top:1px solid var(--navy-line);padding-top:12px;margin-top:2px;}
+  .stage-tabs{display:flex;border:1px solid var(--navy-line);border-radius:var(--radius);overflow:hidden;}
+  .stage-tabs button{flex:1;background:var(--navy-panel);border:none;border-right:1px solid var(--navy-line);color:var(--ink-dim);font-family:'JetBrains Mono',monospace;font-size:12px;padding:12px 6px;cursor:pointer;}
+  .stage-tabs button:last-child{border-right:none;}
+  .stage-tabs button.active{background:var(--cyan-soft);color:var(--cyan);box-shadow:inset 0 -2px 0 var(--cyan);}
+  .stage-tabs button .step-num{color:var(--ink-faint);margin-right:4px;}
+  .stage-tabs button.active .step-num{color:var(--cyan);}
+  .stage-body{border:1px solid var(--navy-line);border-top:none;padding:22px;border-radius:0 0 var(--radius) var(--radius);background:var(--navy-panel);min-height:200px;}
+  .stage-panel{display:none;}
+  .stage-panel.active{display:block;animation:fade .2s ease;}
+  .glow{background:var(--gold-soft) !important;color:var(--gold) !important;outline:1px solid var(--gold);border-radius:3px;box-shadow:0 0 0 3px rgba(163,102,26,0.08);}
+  .journal-line{font-family:'JetBrains Mono',monospace;font-size:13.5px;display:flex;justify-content:space-between;padding:9px 6px;border-bottom:1px solid var(--navy-line);}
+  .journal-line.credit-line span:first-child{padding-left:22px;color:var(--ink-dim);}
+  .t-accounts{display:flex;gap:28px;flex-wrap:wrap;}
+  .t-account{flex:1;min-width:340px;}
+  .t-account-title{font-family:'JetBrains Mono',monospace;font-size:13px;margin:0 0 8px;color:var(--ink);text-align:center;padding-bottom:8px;border-bottom:2px solid var(--ink);}
+  .t-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .t-account-table{width:100%;min-width:520px;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:11.5px;}
+  .t-account-table thead tr.t-dc-row th{text-align:center;font-size:10px;letter-spacing:0.08em;color:var(--ink-faint);padding:6px 4px 4px;font-weight:600;}
+  .t-account-table thead tr.t-col-row th{text-align:left;color:var(--ink-faint);font-weight:500;font-size:9.5px;letter-spacing:0.03em;padding:3px 4px;border-bottom:1px solid var(--navy-line);}
+  .t-account-table thead tr.t-col-row th.t-amt-head{text-align:right;}
+  .t-account-table td{padding:5px 4px;border-bottom:1px solid rgba(32,48,31,0.06);vertical-align:top;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+  .t-account-table td.t-amt{text-align:right;color:var(--ink);white-space:nowrap;max-width:none;}
+  .t-account-table td.t-folio{color:var(--ink-faint);}
+  .t-account-table th:nth-child(5), .t-account-table td:nth-child(5){border-left:2px solid var(--ink);}
+  .t-account-table td.t-glow-cell{background:var(--gold-soft);color:var(--gold);font-weight:600;}
+  .t-account-table tr.t-total-row td{border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);font-weight:700;color:var(--ink);padding-top:7px;padding-bottom:7px;}
+  .t-account-table tr.t-total-row td.t-amt{color:var(--ink);}
+  .tb-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .tb-table th{text-align:left;color:var(--ink-faint);font-size:10px;letter-spacing:0.05em;padding:8px 10px;border-bottom:1px solid var(--navy-line);}
+  .tb-table td{padding:8px 10px;border-bottom:1px solid rgba(32,48,31,0.06);}
+  .tb-table td.num{text-align:right;}
+  .tb-table tr.tb-highlight-row td{background:rgba(163,102,26,0.06);}
+  .fs-cols{display:flex;gap:24px;flex-wrap:wrap;}
+  .fs-col{flex:1;min-width:230px;}
+  .fs-col h4{font-family:'JetBrains Mono',monospace;font-size:12.5px;margin:0 0 10px;}
+  .fs-line{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 4px;border-bottom:1px dashed var(--navy-line);color:var(--ink-dim);}
+  .fs-line span:last-child{font-family:'JetBrains Mono',monospace;color:var(--ink);}
+  .hint{font-size:12px;color:var(--ink-faint);margin-top:10px;font-style:italic;}
+  .btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  .btn{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:0.03em;padding:11px 18px;border-radius:var(--radius);cursor:pointer;border:1px solid transparent;}
+  .btn-primary{background:var(--gold);color:var(--navy-deep);font-weight:600;}
+  .btn-ghost{background:transparent;border:1px solid var(--navy-line);color:var(--ink);}
+  .exercise-box{background:var(--navy-panel);border:1px solid var(--navy-line);border-radius:var(--radius);padding:22px;}
+  .exercise-scenario{font-size:13.5px;color:var(--ink-dim);line-height:1.7;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--navy-line);}
+  .exercise-scenario b{color:var(--ink);}
+  .blank-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;}
+  .blank-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--navy-deep);background:var(--cyan);padding:3px 7px;border-radius:2px;letter-spacing:0.04em;min-width:34px;text-align:center;}
+  .blank-label{flex:1;min-width:220px;font-size:13px;color:var(--ink-dim);}
+  .blank-input-wrap{display:flex;align-items:center;gap:6px;}
+  .blank-input-wrap span{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-faint);}
+  .blank-input-wrap input{width:120px;background:var(--navy);border:1px solid var(--navy-line);color:var(--ink);padding:8px 10px;border-radius:var(--radius);font-family:'JetBrains Mono',monospace;font-size:13px;}
+  .blank-feedback{font-family:'JetBrains Mono',monospace;font-size:11px;min-width:20px;}
+  .blank-feedback.ok{color:var(--ok);}
+  .blank-feedback.bad{color:var(--bad);}
+  .exercise-summary{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:13px;padding-top:14px;border-top:1px solid var(--navy-line);}
+  .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--navy-panel);border-top:1px solid var(--navy-line);padding:8px 0 10px;}
+  .bottom-nav-inner{display:flex;justify-content:space-around;}
+  .bottom-nav button{background:none;border:none;color:var(--ink-faint);font-size:10px;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 8px;}
+  .bottom-nav button .icon{font-size:18px;}
+  .bottom-nav button.active{color:var(--gold);}
+  @media (max-width:820px){
+    .top-nav{display:none;} .bottom-nav{display:block;} .card-grid{grid-template-columns:1fr;}
+    .header-inner{flex-direction:column;align-items:flex-start;} main{padding:20px 16px 40px;}
+    .stage-tabs button{font-size:10px;padding:10px 3px;} .stage-tabs button .step-num{display:block;margin:0;}
+    .blank-input-wrap input{width:100px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="blueprint-header">
+  <div class="header-inner">
+    <div>
+      <div class="brand">miorbyte <span>/ perakaunan-modul</span></div>
+      <div class="title-block"><h1>Pelarasan Akhir Tahun</h1></div>
+    </div>
+    <div class="doc-ref">REV. 04 — PRINSIP PERAKAUNAN</div>
+  </div>
+  <nav class="top-nav" id="topNav">
+    <button data-view="nota" class="active"><span class="num">01</span> Nota &amp; Konsep</button>
+    <button data-view="latihan"><span class="num">02</span> Latihan Interaktif</button>
+  </nav>
+</header>
+
+<main>
+
+  <section class="view active" id="view-nota">
+    <div class="eyebrow">Lapisan 02</div>
+    <h2 class="page-title">Nota &amp; Konsep</h2>
+    <p class="page-sub">Akruan dan Prabayar ada dua bahagian: Belanja dan Hasil. Kedua-duanya ditunjuk penuh sehingga Imbangan Duga dan Penyata Kewangan.</p>
+    <div class="subtab-row" id="notaSubtabs"></div>
+    <div id="notaPanels"></div>
+  </section>
+
+  <section class="view" id="view-latihan">
+    <div class="eyebrow">Lapisan 02</div>
+    <h2 class="page-title">Latihan Interaktif</h2>
+    <p class="page-sub">Setiap varian (belanja/hasil) ada senario dan 4 soalan sendiri — jurnal, lejar, imbangan duga, kesan penyata kewangan.</p>
+    <div class="subtab-row" id="latihanSubtabs"></div>
+    <div id="latihanPanels"></div>
+  </section>
+
+
+</main>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner" id="bottomNav">
+    <button data-view="nota" class="active"><span class="icon">📘</span>Nota</button>
+    <button data-view="latihan"><span class="icon">🧮</span>Latihan</button>
+  </div>
+</nav>
+
+<script>
+/* ============================================================
+   DATA MODEL: setiap topik ada "definisi" (huraian am) dan
+   array "variants". Topik yang cuma ada satu jenis (Hutang
+   Lapuk, dll) ada 1 variant. Akruan, Prabayar & Susut Nilai
+   ada >1 variant.
+============================================================ */
+const TOPICS = {
+
+  susutnilai: {
+    label:"Susut Nilai",
+    definisi: {
+      apa: "Susut Nilai (Depreciation) ialah peruntukan sistematik bagi mengagihkan kos sesuatu aset bukan semasa (contohnya kenderaan, mesin, perabot) sepanjang jangka hayat gunanya. Ia BUKAN proses menilai semula aset mengikut harga pasaran — ia sekadar cara mengagihkan kos yang telah dibelanjakan ke atas beberapa tempoh perakaunan yang mendapat manfaat daripada aset itu.",
+      mengapa: "Prinsip Pemadanan (Matching Concept) menghendaki perbelanjaan dipadankan dengan hasil yang ia bantu jana dalam tempoh yang sama. Oleh kerana aset bukan semasa digunakan lebih daripada satu tempoh perakaunan, kosnya tidak boleh dibebankan sekali gus — sebaliknya dikongsi sedikit demi sedikit sebagai Perbelanjaan Susut Nilai setiap tahun.",
+      poin: [
+        "Dua kaedah utama: <b>Garis Lurus</b> (amaun sama tiap tahun) dan <b>Baki Berkurangan</b> (peratus tetap atas nilai buku semasa, jumlah menurun setiap tahun).",
+        "Susut Nilai Terkumpul ialah akaun <b>kontra-aset</b> — ia mengurangkan nilai buku aset di Kunci Kira-kira, bukan mengurangkan akaun Kos Aset itu sendiri.",
+        "Perbelanjaan Susut Nilai dilaporkan dalam Penyata Pendapatan; baki Susut Nilai Terkumpul dilaporkan dalam Kunci Kira-kira."
+      ]
+    },
+    variants:[
+    {
+      key:'garis-lurus', variantLabel:'Kaedah Garis Lurus',
+      title: "Susut Nilai — Kenderaan (Kaedah Garis Lurus)",
+      formula: "Susut Nilai/Tahun = (Kos − Nilai Sisa) ÷ Jangka Hayat",
+      example: "Kenderaan dibeli RM20,000, nilai sisa dianggar RM2,000, jangka hayat 5 tahun.<br>Susut Nilai/Tahun = (20,000 − 2,000) ÷ 5 = <b>RM3,600</b>",
+      hasCalc:true,
+      journal: [
+        {side:'Dt', label:'Perbelanjaan Susut Nilai — Kenderaan', amount:'RM3,600', glow:true},
+        {side:'Kt', label:'Susut Nilai Terkumpul — Kenderaan', amount:'RM3,600', glow:true}
+      ],
+      ledger: [
+        {name:'Perbelanjaan Susut Nilai — Kenderaan', dt:[{label:'Susut Nilai Terkumpul', amt:'3,600', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'3,600'}]},
+        {name:'Susut Nilai Terkumpul — Kenderaan', dt:[{label:'Baki h/b', amt:'11,600'}], kt:[{label:'Baki b/b', amt:'8,000'},{label:'Perbelanjaan S.Nilai', amt:'3,600', glow:true}]}
+      ],
+      tb: [
+        {account:'Kenderaan (Kos)', before:'15,000', afterDt:'15,000', afterKt:'—'},
+        {account:'Susut Nilai Terkumpul', before:'8,000', afterDt:'—', afterKt:'11,600', glow:true},
+        {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'3,600', afterKt:'—', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'42,000'},{label:'(Tolak) Susut Nilai Kenderaan', amt:'3,600', glow:true},{label:'Untung Bersih', amt:'38,400'}],
+        balance: [{label:'Kenderaan (Kos)', amt:'15,000'},{label:'(Tolak) S.Nilai Terkumpul', amt:'11,600', glow:true},{label:'Nilai Buku Bersih', amt:'3,400'}]
+      },
+      hint: "Baki Susut Nilai Terkumpul meningkat RM8,000 → RM11,600. Perbelanjaan RM3,600 mengurangkan Untung Bersih DAN Nilai Buku Aset — dua kesan, satu pelarasan.",
+      quiz: {
+        scenario: "Mesin dibeli <b>RM15,000</b>, nilai sisa dianggar <b>RM3,000</b>, jangka hayat <b>4 tahun</b> (Kaedah Garis Lurus, tiada baki awal Susut Nilai Terkumpul).",
+        blanks: [
+          {label:'Amaun dalam catatan Jurnal (Dt Perbelanjaan Susut Nilai)', correct:3000},
+          {label:'Baki h/b akaun Susut Nilai Terkumpul di Lejar', correct:3000},
+          {label:'Baki Perbelanjaan Susut Nilai dalam Imbangan Duga Terlaras', correct:3000},
+          {label:'Nilai Buku Bersih Mesin pada akhir tahun (Kunci Kira-kira)', correct:12000}
+        ],
+        trace: {
+          title: "Rujukan: Mesin RM15,000 / Nilai Sisa RM3,000 / 4 Tahun",
+          journal: [
+            {side:'Dt', label:'Perbelanjaan Susut Nilai — Mesin', amount:'RM3,000', glow:true},
+            {side:'Kt', label:'Susut Nilai Terkumpul — Mesin', amount:'RM3,000', glow:true}
+          ],
+          ledger: [
+            {name:'Perbelanjaan Susut Nilai — Mesin', dt:[{label:'Susut Nilai Terkumpul', amt:'3,000', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'3,000'}]},
+            {name:'Susut Nilai Terkumpul — Mesin', dt:[{label:'Baki h/b', amt:'3,000'}], kt:[{label:'Perbelanjaan S.Nilai', amt:'3,000', glow:true}]}
+          ],
+          tb: [
+            {account:'Mesin (Kos)', before:'15,000', afterDt:'15,000', afterKt:'—'},
+            {account:'Susut Nilai Terkumpul', before:'—', afterDt:'—', afterKt:'3,000', glow:true},
+            {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'3,000', afterKt:'—', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'40,000'},{label:'(Tolak) Susut Nilai Mesin', amt:'3,000', glow:true},{label:'Untung Bersih', amt:'37,000'}],
+            balance: [{label:'Mesin (Kos)', amt:'15,000'},{label:'(Tolak) S.Nilai Terkumpul', amt:'3,000', glow:true},{label:'Nilai Buku Bersih', amt:'12,000'}]
+          },
+          hint: "Nilai Buku Bersih Mesin akhir tahun = 15,000 − 3,000 = RM12,000 — sepadan dengan jawapan soalan terakhir."
+        }
+      }
+    },
+    {
+      key:'baki-berkurangan', variantLabel:'Kaedah Baki Berkurangan',
+      title: "Susut Nilai — Mesin Kilang (Kaedah Baki Berkurangan)",
+      formula: "Susut Nilai/Tahun = Kadar % × Nilai Buku Bersih Awal Tahun",
+      example: "Mesin kilang dibeli RM25,000. Kadar susut nilai baki berkurangan 20% setahun. Tahun 1: Nilai Buku Awal = Kos RM25,000 (tiada susut nilai terkumpul lagi).<br>Susut Nilai Tahun 1 = 20% × 25,000 = <b>RM5,000</b><br>Nilai Buku Akhir Tahun 1 = 25,000 − 5,000 = RM20,000<br><i>Tahun 2 seterusnya: Susut Nilai = 20% × RM20,000 = RM4,000 — jumlah terus mengecil kerana dikira atas nilai buku BAKI, bukan kos asal.</i>",
+      hasCalc:true,
+      calcType:'reducing',
+      journal: [
+        {side:'Dt', label:'Perbelanjaan Susut Nilai — Mesin Kilang', amount:'RM5,000', glow:true},
+        {side:'Kt', label:'Susut Nilai Terkumpul — Mesin Kilang', amount:'RM5,000', glow:true}
+      ],
+      ledger: [
+        {name:'Perbelanjaan Susut Nilai — Mesin Kilang', dt:[{label:'Susut Nilai Terkumpul', amt:'5,000', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'5,000'}]},
+        {name:'Susut Nilai Terkumpul — Mesin Kilang', dt:[{label:'Baki h/b', amt:'5,000'}], kt:[{label:'Perbelanjaan S.Nilai', amt:'5,000', glow:true}]}
+      ],
+      tb: [
+        {account:'Mesin Kilang (Kos)', before:'25,000', afterDt:'25,000', afterKt:'—'},
+        {account:'Susut Nilai Terkumpul', before:'—', afterDt:'—', afterKt:'5,000', glow:true},
+        {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'5,000', afterKt:'—', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'42,000'},{label:'(Tolak) Susut Nilai Mesin Kilang', amt:'5,000', glow:true},{label:'Untung Bersih', amt:'37,000'}],
+        balance: [{label:'Mesin Kilang (Kos)', amt:'25,000'},{label:'(Tolak) S.Nilai Terkumpul', amt:'5,000', glow:true},{label:'Nilai Buku Bersih', amt:'20,000'}]
+      },
+      hint: "Kaedah Baki Berkurangan mengenakan kadar % yang SAMA setiap tahun, tetapi atas NILAI BUKU BERSIH semasa (bukan kos asal) — jadi jumlah susut nilai makin kecil dari tahun ke tahun, berbeza dengan Garis Lurus yang jumlahnya tetap.",
+      quiz: {
+        scenario: "Mesin dibeli <b>RM40,000</b>. Susut Nilai Terkumpul sedia ada (baki bawa hadapan) <b>RM8,000</b> (Nilai Buku Awal Tahun = RM32,000). Kadar Baki Berkurangan <b>25%</b> setahun.",
+        blanks: [
+          {label:'Amaun Susut Nilai tahun ini dalam Jurnal (25% × Nilai Buku Awal)', correct:8000},
+          {label:'Baki h/b akaun Susut Nilai Terkumpul di Lejar (8,000 + susut nilai tahun ini)', correct:16000},
+          {label:'Baki Susut Nilai Terkumpul dalam Imbangan Duga Terlaras', correct:16000},
+          {label:'Nilai Buku Bersih Mesin pada akhir tahun (40,000 − 16,000)', correct:24000}
+        ],
+        trace: {
+          title: "Rujukan: Mesin RM40,000 / S.Nilai Terkumpul Sedia Ada RM8,000 / Kadar 25%",
+          journal: [
+            {side:'Dt', label:'Perbelanjaan Susut Nilai — Mesin', amount:'RM8,000', glow:true},
+            {side:'Kt', label:'Susut Nilai Terkumpul — Mesin', amount:'RM8,000', glow:true}
+          ],
+          ledger: [
+            {name:'Perbelanjaan Susut Nilai — Mesin', dt:[{label:'Susut Nilai Terkumpul', amt:'8,000', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'8,000'}]},
+            {name:'Susut Nilai Terkumpul — Mesin', dt:[{label:'Baki h/b', amt:'16,000'}], kt:[{label:'Baki b/b', amt:'8,000'},{label:'Perbelanjaan S.Nilai', amt:'8,000', glow:true}]}
+          ],
+          tb: [
+            {account:'Mesin (Kos)', before:'40,000', afterDt:'40,000', afterKt:'—'},
+            {account:'Susut Nilai Terkumpul', before:'8,000', afterDt:'—', afterKt:'16,000', glow:true},
+            {account:'Perbelanjaan Susut Nilai', before:'—', afterDt:'8,000', afterKt:'—', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'40,000'},{label:'(Tolak) Susut Nilai Mesin', amt:'8,000', glow:true},{label:'Untung Bersih', amt:'32,000'}],
+            balance: [{label:'Mesin (Kos)', amt:'40,000'},{label:'(Tolak) S.Nilai Terkumpul', amt:'16,000', glow:true},{label:'Nilai Buku Bersih', amt:'24,000'}]
+          },
+          hint: "Nilai Buku Awal Tahun = Kos RM40,000 − S.Nilai Terkumpul sedia ada RM8,000 = RM32,000. Susut Nilai tahun ini = 25% × 32,000 = RM8,000. Nilai Buku Akhir = 40,000 − 16,000 = RM24,000."
+        }
+      }
+    }
+  ]},
+
+  akruan: {
+    label:"Akruan",
+    definisi: {
+      apa: "Akruan (Accruals) merujuk kepada belanja yang telah ditanggung atau hasil yang telah diperoleh dalam tempoh perakaunan semasa, tetapi tunai belum lagi dibayar atau diterima menjelang tarikh imbangan (31 Disember). Terdapat dua bentuk: <b>Belanja Terakru</b> (liabiliti — perniagaan masih berhutang) dan <b>Hasil Terakru</b> (aset — perniagaan berhak menerima).",
+      mengapa: "Konsep Asas Akruan (Accrual Basis) dalam perakaunan menghendaki transaksi direkod apabila ia BERLAKU, bukan apabila tunai bertukar tangan. Tanpa pelarasan akruan, Penyata Pendapatan tidak akan menggambarkan belanja/hasil sebenar tahun tersebut dengan tepat, menyebabkan Untung Bersih terlebih atau terkurang nyata.",
+      poin: [
+        "<b>Belanja Terakru</b>: belanja sudah 'digunakan' tetapi belum dibayar → tambah kepada Perbelanjaan, dan diiktiraf sebagai <b>Liabiliti Semasa</b> baharu di Kunci Kira-kira.",
+        "<b>Hasil Terakru</b>: hasil sudah 'diperoleh' tetapi belum diterima tunai → tambah kepada Hasil, dan diiktiraf sebagai <b>Aset Semasa</b> baharu di Kunci Kira-kira.",
+        "Kedua-dua akaun ini biasanya TIDAK wujud dalam Imbangan Duga asal (sebelum pelarasan) — ia baharu terbentuk hasil catatan pelarasan akhir tahun."
+      ]
+    },
+    variants:[
+    {
+      key:'belanja', variantLabel:'Belanja Terakru — Liabiliti', badgeClass:'liability',
+      title: "Belanja Terakru — Sewa Kedai",
+      formula: "Belanja Terakru = Belanja Sepatutnya − Jumlah Dibayar",
+      example: "Sewa kedai tahunan sepatutnya RM12,000, baru dibayar RM10,000 setakat 31 Disember.<br>Sewa Terakru = 12,000 − 10,000 = <b>RM2,000</b> (Liabiliti Semasa — masih berhutang)",
+      journal: [
+        {side:'Dt', label:'Perbelanjaan Sewa', amount:'RM2,000', glow:true},
+        {side:'Kt', label:'Sewa Terakru (Liabiliti Semasa)', amount:'RM2,000', glow:true}
+      ],
+      ledger: [
+        {name:'Perbelanjaan Sewa', dt:[{label:'Bank (dibayar)', amt:'10,000'},{label:'Sewa Terakru', amt:'2,000', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'12,000'}]},
+        {name:'Sewa Terakru', dt:[{label:'Baki h/b', amt:'2,000'}], kt:[{label:'Perbelanjaan Sewa', amt:'2,000', glow:true}]}
+      ],
+      tb: [
+        {account:'Perbelanjaan Sewa', before:'10,000', afterDt:'12,000', afterKt:'—', glow:true},
+        {account:'Sewa Terakru', before:'—', afterDt:'—', afterKt:'2,000', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Sewa', amt:'12,000', glow:true},{label:'Untung Bersih', amt:'18,000'}],
+        balance: [{label:'Liabiliti Semasa', amt:''},{label:'Sewa Terakru', amt:'2,000', glow:true}]
+      },
+      hint: "Sewa Terakru ialah LIABILITI BAHARU — muncul dalam Imbangan Duga Terlaras walaupun tiada dalam Imbangan Duga asal, kerana ia baru wujud hasil pelarasan.",
+      quiz: {
+        scenario: "Gaji pekerja sepatutnya <b>RM4,000</b> sebulan, tetapi baru dibayar <b>RM3,200</b> setakat 31 Disember.",
+        blanks: [
+          {label:'Amaun Gaji Terakru dalam Jurnal', correct:800},
+          {label:'Baki h/b akaun Gaji Terakru di Lejar', correct:800},
+          {label:'Baki Gaji Terakru (Kt) dalam Imbangan Duga Terlaras', correct:800},
+          {label:'Kesan ke Untung Bersih (berkurang sebanyak RM)', correct:800}
+        ],
+        trace: {
+          title: "Rujukan: Gaji RM4,000 Sepatutnya / RM3,200 Dibayar",
+          journal: [
+            {side:'Dt', label:'Perbelanjaan Gaji', amount:'RM800', glow:true},
+            {side:'Kt', label:'Gaji Terakru (Liabiliti Semasa)', amount:'RM800', glow:true}
+          ],
+          ledger: [
+            {name:'Perbelanjaan Gaji', dt:[{label:'Bank (dibayar)', amt:'3,200'},{label:'Gaji Terakru', amt:'800', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'4,000'}]},
+            {name:'Gaji Terakru', dt:[{label:'Baki h/b', amt:'800'}], kt:[{label:'Perbelanjaan Gaji', amt:'800', glow:true}]}
+          ],
+          tb: [
+            {account:'Perbelanjaan Gaji', before:'3,200', afterDt:'4,000', afterKt:'—', glow:true},
+            {account:'Gaji Terakru', before:'—', afterDt:'—', afterKt:'800', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Gaji', amt:'4,000', glow:true},{label:'Untung Bersih', amt:'26,000'}],
+            balance: [{label:'Liabiliti Semasa', amt:''},{label:'Gaji Terakru', amt:'800', glow:true}]
+          },
+          hint: "Gaji Terakru RM800 ialah baki tertunggak — ditambah pada RM3,200 yang sudah dibayar untuk menghasilkan jumlah sebenar RM4,000."
+        }
+      }
+    },
+    {
+      key:'hasil', variantLabel:'Hasil Terakru — Aset',
+      title: "Hasil Terakru — Komisen",
+      formula: "Hasil Terakru = Hasil Sepatutnya Diperoleh − Jumlah Diterima",
+      example: "Komisen sepatutnya diperoleh RM12,000 setahun, baru diterima RM9,000 setakat 31 Disember.<br>Komisen Terakru = 12,000 − 9,000 = <b>RM3,000</b> (Aset Semasa — belum diterima tunai)",
+      journal: [
+        {side:'Dt', label:'Hasil Komisen Terakru (Aset Semasa)', amount:'RM3,000', glow:true},
+        {side:'Kt', label:'Hasil Komisen', amount:'RM3,000', glow:true}
+      ],
+      ledger: [
+        {name:'Hasil Komisen', dt:[{label:'Baki d/k → P.Pendapatan', amt:'12,000'}], kt:[{label:'Bank (diterima)', amt:'9,000'},{label:'Komisen Terakru', amt:'3,000', glow:true}]},
+        {name:'Hasil Komisen Terakru', dt:[{label:'Hasil Komisen', amt:'3,000', glow:true}], kt:[{label:'Baki h/b', amt:'3,000'}]}
+      ],
+      tb: [
+        {account:'Hasil Komisen', before:'9,000', afterDt:'—', afterKt:'12,000', glow:true},
+        {account:'Hasil Komisen Terakru', before:'—', afterDt:'3,000', afterKt:'—', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Komisen', amt:'12,000', glow:true},{label:'Untung Bersih', amt:'42,000'}],
+        balance: [{label:'Aset Semasa', amt:''},{label:'Hasil Komisen Terakru', amt:'3,000', glow:true}]
+      },
+      hint: "Hasil Terakru ialah ASET — pendapatan sudah diperoleh (berhak diterima) tetapi tunai belum masuk. Berbeza dengan Belanja Terakru yang liabiliti.",
+      quiz: {
+        scenario: "Faedah pelaburan sepatutnya diperoleh <b>RM1,500</b> setahun, baru diterima <b>RM900</b> setakat 31 Disember.",
+        blanks: [
+          {label:'Amaun Faedah Terakru dalam Jurnal', correct:600},
+          {label:'Baki h/b akaun Faedah Terakru di Lejar', correct:600},
+          {label:'Baki Faedah Terakru (Dt) dalam Imbangan Duga Terlaras', correct:600},
+          {label:'Jumlah Hasil Faedah dalam Penyata Pendapatan (RM)', correct:1500}
+        ],
+        trace: {
+          title: "Rujukan: Faedah Pelaburan RM1,500 Sepatutnya / RM900 Diterima",
+          journal: [
+            {side:'Dt', label:'Faedah Terakru (Aset Semasa)', amount:'RM600', glow:true},
+            {side:'Kt', label:'Hasil Faedah', amount:'RM600', glow:true}
+          ],
+          ledger: [
+            {name:'Hasil Faedah', dt:[{label:'Baki d/k → P.Pendapatan', amt:'1,500'}], kt:[{label:'Bank (diterima)', amt:'900'},{label:'Faedah Terakru', amt:'600', glow:true}]},
+            {name:'Faedah Terakru', dt:[{label:'Hasil Faedah', amt:'600', glow:true}], kt:[{label:'Baki h/b', amt:'600'}]}
+          ],
+          tb: [
+            {account:'Hasil Faedah', before:'900', afterDt:'—', afterKt:'1,500', glow:true},
+            {account:'Faedah Terakru', before:'—', afterDt:'600', afterKt:'—', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Faedah', amt:'1,500', glow:true},{label:'Untung Bersih', amt:'31,500'}],
+            balance: [{label:'Aset Semasa', amt:''},{label:'Faedah Terakru', amt:'600', glow:true}]
+          },
+          hint: "Faedah Terakru RM600 ialah baki yang belum diterima daripada jumlah sepatutnya RM1,500 — ditambah pada RM900 yang sudah diterima."
+        }
+      }
+    }
+  ]},
+
+  prabayar: {
+    label:"Prabayar",
+    definisi: {
+      apa: "Prabayar (Prepayments) merujuk kepada bayaran yang telah dibuat atau diterima lebih awal untuk manfaat/perkhidmatan yang sebahagiannya jatuh pada tempoh perakaunan AKAN DATANG. Terdapat dua bentuk: <b>Belanja Terdahulu</b> (aset — perniagaan sudah bayar lebih, akan menikmati manfaat kelak) dan <b>Hasil Terdahulu</b> (liabiliti — perniagaan sudah terima tunai tetapi perkhidmatan belum sepenuhnya diberi).",
+      mengapa: "Sama seperti akruan, prabayar juga berpunca daripada Konsep Asas Akruan dan Prinsip Pemadanan — bahagian bayaran yang berkaitan tempoh akan datang MESTI dikeluarkan daripada perbelanjaan/hasil tahun semasa supaya Penyata Pendapatan tahun ini hanya memaparkan belanja/hasil yang benar-benar berkaitan dengan tempoh tersebut.",
+      poin: [
+        "<b>Belanja Terdahulu</b>: sebahagian bayaran belum 'digunakan' → ditolak daripada Perbelanjaan tahun semasa, diiktiraf sebagai <b>Aset Semasa</b> baharu.",
+        "<b>Hasil Terdahulu</b>: sebahagian penerimaan belum 'diperoleh' → ditolak daripada Hasil tahun semasa, diiktiraf sebagai <b>Liabiliti Semasa</b> baharu.",
+        "Cara mudah ingat: Prabayar = 'bayar/terima dahulu, guna/beri kemudian' — lawan kepada Akruan yang 'guna/beri dahulu, bayar/terima kemudian'."
+      ]
+    },
+    variants:[
+    {
+      key:'belanja', variantLabel:'Belanja Terdahulu — Aset',
+      title: "Belanja Terdahulu — Insurans",
+      formula: "Belanja Terdahulu = Jumlah Dibayar − Jumlah Sepatutnya Tahun Ini",
+      example: "Insurans dibayar RM6,000 untuk 12 bulan, tetapi 2 bulan (RM1,000) jatuh pada tahun kewangan depan.<br>Insurans Prabayar = <b>RM1,000</b> (Aset Semasa)",
+      hasCalc:false,
+      journal: [
+        {side:'Dt', label:'Insurans Prabayar (Aset Semasa)', amount:'RM1,000', glow:true},
+        {side:'Kt', label:'Perbelanjaan Insurans', amount:'RM1,000', glow:true}
+      ],
+      ledger: [
+        {name:'Perbelanjaan Insurans', dt:[{label:'Bank (dibayar)', amt:'6,000'}], kt:[{label:'Insurans Prabayar', amt:'1,000', glow:true},{label:'Baki d/k → P.Pendapatan', amt:'5,000'}]},
+        {name:'Insurans Prabayar', dt:[{label:'Perbelanjaan Insurans', amt:'1,000', glow:true}], kt:[{label:'Baki h/b', amt:'1,000'}]}
+      ],
+      tb: [
+        {account:'Perbelanjaan Insurans', before:'6,000', afterDt:'5,000', afterKt:'—', glow:true},
+        {account:'Insurans Prabayar', before:'—', afterDt:'1,000', afterKt:'—', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Insurans', amt:'5,000', glow:true},{label:'Untung Bersih', amt:'25,000'}],
+        balance: [{label:'Aset Semasa', amt:''},{label:'Insurans Prabayar', amt:'1,000', glow:true}]
+      },
+      hint: "Prabayar ialah ASET BAHARU dalam Imbangan Duga Terlaras — perniagaan sudah bayar lebih awal untuk manfaat tahun depan, jadi ia mengurangkan perbelanjaan tahun semasa.",
+      quiz: {
+        scenario: "Sewa dibayar terlebih dahulu <b>RM9,000</b> untuk 9 bulan bermula 1 Oktober (tahun kewangan berakhir 31 Disember). 3 bulan digunakan tahun ini, 6 bulan untuk tahun depan.",
+        blanks: [
+          {label:'Amaun Sewa Prabayar dalam Jurnal', correct:6000},
+          {label:'Baki h/b akaun Sewa Prabayar di Lejar', correct:6000},
+          {label:'Baki Sewa Prabayar (Dt) dalam Imbangan Duga Terlaras', correct:6000},
+          {label:'Perbelanjaan Sewa sebenar tahun ini (RM)', correct:3000}
+        ],
+        trace: {
+          title: "Rujukan: Sewa RM9,000 / 9 Bulan Bermula 1 Oktober",
+          journal: [
+            {side:'Dt', label:'Sewa Prabayar (Aset Semasa)', amount:'RM6,000', glow:true},
+            {side:'Kt', label:'Perbelanjaan Sewa', amount:'RM6,000', glow:true}
+          ],
+          ledger: [
+            {name:'Perbelanjaan Sewa', dt:[{label:'Bank (dibayar)', amt:'9,000'}], kt:[{label:'Sewa Prabayar', amt:'6,000', glow:true},{label:'Baki d/k → P.Pendapatan', amt:'3,000'}]},
+            {name:'Sewa Prabayar', dt:[{label:'Perbelanjaan Sewa', amt:'6,000', glow:true}], kt:[{label:'Baki h/b', amt:'6,000'}]}
+          ],
+          tb: [
+            {account:'Perbelanjaan Sewa', before:'9,000', afterDt:'3,000', afterKt:'—', glow:true},
+            {account:'Sewa Prabayar', before:'—', afterDt:'6,000', afterKt:'—', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Sewa', amt:'3,000', glow:true},{label:'Untung Bersih', amt:'27,000'}],
+            balance: [{label:'Aset Semasa', amt:''},{label:'Sewa Prabayar', amt:'6,000', glow:true}]
+          },
+          hint: "RM9,000 dibayar untuk 9 bulan (RM1,000/bulan). Hanya 3 bulan (Okt–Dis, RM3,000) perbelanjaan sebenar tahun ini; baki 6 bulan (RM6,000) jadi Aset Sewa Prabayar."
+        }
+      }
+    },
+    {
+      key:'hasil', variantLabel:'Hasil Terdahulu — Liabiliti', badgeClass:'liability',
+      title: "Hasil Terdahulu — Sewa Diterima Awal",
+      formula: "Hasil Terdahulu = Jumlah Diterima − Jumlah Sepatutnya Tahun Ini",
+      example: "Sewa premis diterima terlebih dahulu RM8,000 untuk 8 bulan mulai 1 November, tapi cuma 2 bulan (RM2,000) untuk tahun semasa.<br>Hasil Sewa Terdahulu = 8,000 − 2,000 = <b>RM6,000</b> (Liabiliti Semasa — wang diterima, perkhidmatan belum diberi)",
+      journal: [
+        {side:'Dt', label:'Hasil Sewa', amount:'RM6,000', glow:true},
+        {side:'Kt', label:'Hasil Sewa Terdahulu (Liabiliti Semasa)', amount:'RM6,000', glow:true}
+      ],
+      ledger: [
+        {name:'Hasil Sewa', dt:[{label:'Hasil Sewa Terdahulu', amt:'6,000', glow:true},{label:'Baki d/k → P.Pendapatan', amt:'2,000'}], kt:[{label:'Bank (diterima)', amt:'8,000'}]},
+        {name:'Hasil Sewa Terdahulu', dt:[{label:'Baki h/b', amt:'6,000'}], kt:[{label:'Hasil Sewa', amt:'6,000', glow:true}]}
+      ],
+      tb: [
+        {account:'Hasil Sewa', before:'8,000', afterDt:'—', afterKt:'2,000', glow:true},
+        {account:'Hasil Sewa Terdahulu', before:'—', afterDt:'—', afterKt:'6,000', glow:true}
+      ],
+      fs: {
+        income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Sewa', amt:'2,000', glow:true},{label:'Untung Bersih', amt:'32,000'}],
+        balance: [{label:'Liabiliti Semasa', amt:''},{label:'Hasil Sewa Terdahulu', amt:'6,000', glow:true}]
+      },
+      hint: "Hasil Terdahulu ialah LIABILITI — wang sudah diterima tetapi perkhidmatan/tempoh belum berlaku sepenuhnya, jadi perniagaan 'berhutang' perkhidmatan kepada pelanggan.",
+      quiz: {
+        scenario: "Sewa gudang diterima terlebih dahulu <b>RM7,200</b> untuk 12 bulan mulai 1 September (tahun kewangan berakhir 31 Disember). 4 bulan untuk tahun semasa.",
+        blanks: [
+          {label:'Amaun Hasil Sewa Terdahulu dalam Jurnal', correct:4800},
+          {label:'Baki h/b akaun Sewa Terdahulu di Lejar', correct:4800},
+          {label:'Baki Sewa Terdahulu (Kt) dalam Imbangan Duga Terlaras', correct:4800},
+          {label:'Hasil Sewa sebenar tahun ini (RM)', correct:2400}
+        ],
+        trace: {
+          title: "Rujukan: Sewa Gudang RM7,200 / 12 bulan (RM600 sebulan)",
+          journal: [
+            {side:'Dt', label:'Hasil Sewa', amount:'RM4,800', glow:true},
+            {side:'Kt', label:'Sewa Terdahulu (Liabiliti Semasa)', amount:'RM4,800', glow:true}
+          ],
+          ledger: [
+            {name:'Hasil Sewa', dt:[{label:'Sewa Terdahulu', amt:'4,800', glow:true},{label:'Baki d/k → P.Pendapatan', amt:'2,400'}], kt:[{label:'Bank (diterima)', amt:'7,200'}]},
+            {name:'Sewa Terdahulu', dt:[{label:'Baki h/b', amt:'4,800'}], kt:[{label:'Hasil Sewa', amt:'4,800', glow:true}]}
+          ],
+          tb: [
+            {account:'Hasil Sewa', before:'7,200', afterDt:'—', afterKt:'2,400', glow:true},
+            {account:'Sewa Terdahulu', before:'—', afterDt:'—', afterKt:'4,800', glow:true}
+          ],
+          fs: {
+            income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Hasil Sewa', amt:'2,400', glow:true},{label:'Untung Bersih', amt:'32,400'}],
+            balance: [{label:'Liabiliti Semasa', amt:''},{label:'Sewa Terdahulu', amt:'4,800', glow:true}]
+          },
+          hint: "RM7,200 diterima untuk 12 bulan (RM600/bulan). Hanya 4 bulan (Sept–Dis, RM2,400) 'diperoleh' tahun ini; baki 8 bulan (RM4,800) kekal sebagai liabiliti Sewa Terdahulu."
+        }
+      }
+    }
+  ]},
+
+  hutanglapuk: {
+    label:"Hutang Lapuk",
+    definisi: {
+      apa: "Hutang Lapuk (Bad Debts) ialah jumlah yang terhutang daripada seorang penghutang yang telah DISAHKAN tidak dapat dikutip langsung — contohnya penghutang telah muflis, hilang, atau meninggal dunia tanpa harta. Amaun ini dihapuskan terus daripada akaun Penghutang berkenaan.",
+      mengapa: "Prinsip Berhemat (Prudence Concept) menghendaki perniagaan tidak melebih-lebihkan nilai asetnya. Jika penghutang sudah pasti tidak dapat membayar, jumlah itu bukan lagi aset sebenar dan wajar dikeluarkan segera daripada Penghutang serta diiktiraf sebagai perbelanjaan dalam tempoh ia disahkan.",
+      poin: [
+        "Hutang Lapuk dihapuskan SEPENUHNYA dan TERUS daripada baki Penghutang individu — bukan melalui akaun peruntukan.",
+        "Ia hanya direkod apabila terdapat KEPASTIAN munasabah bahawa hutang tidak dapat dikutip (berbeza dengan Hutang Ragu yang bersifat anggaran).",
+        "Perbelanjaan Hutang Lapuk dilaporkan dalam Penyata Pendapatan tahun ia disahkan, walaupun jualan asal mungkin berlaku pada tahun sebelumnya."
+      ]
+    },
+    variants:[{
+    key:'default', variantLabel:null,
+    title: "Hutang Lapuk (Bad Debts)",
+    formula: "Dt Hutang Lapuk &nbsp;&nbsp; Kt Penghutang",
+    example: "Penghutang Encik Ali RM500 disahkan tidak dapat dikutip langsung.<br>Hutang ini dihapuskan terus daripada akaun penghutang → <b>Hutang Lapuk RM500</b>",
+    journal: [
+      {side:'Dt', label:'Hutang Lapuk', amount:'RM500', glow:true},
+      {side:'Kt', label:'Penghutang — Encik Ali', amount:'RM500', glow:true}
+    ],
+    ledger: [
+      {name:'Hutang Lapuk', dt:[{label:'Penghutang — En. Ali', amt:'500', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'500'}]},
+      {name:'Penghutang', dt:[{label:'Baki b/b', amt:'10,000'}], kt:[{label:'Hutang Lapuk', amt:'500', glow:true},{label:'Baki h/b', amt:'9,500'}]}
+    ],
+    tb: [
+      {account:'Penghutang', before:'10,000', afterDt:'9,500', afterKt:'—', glow:true},
+      {account:'Hutang Lapuk', before:'—', afterDt:'500', afterKt:'—', glow:true}
+    ],
+    fs: {
+      income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'500', glow:true},{label:'Untung Bersih', amt:'29,500'}],
+      balance: [{label:'Aset Semasa', amt:''},{label:'Penghutang', amt:'9,500', glow:true}]
+    },
+    hint: "Hutang Lapuk terus mengurangkan baki Penghutang di Lejar — berbeza dengan Hutang Ragu yang guna akaun peruntukan berasingan.",
+    quiz: {
+      scenario: "Penghutang Puan Siti RM800 disahkan muflis dan tidak dapat dikutip. Baki penghutang asal (sebelum hapus kira) ialah RM12,000.",
+      blanks: [
+        {label:'Amaun Hutang Lapuk dalam Jurnal', correct:800},
+        {label:'Baki h/b akaun Penghutang di Lejar selepas hapus kira', correct:11200},
+        {label:'Baki Penghutang dalam Imbangan Duga Terlaras', correct:11200},
+        {label:'Kesan ke Untung Bersih (berkurang sebanyak RM)', correct:800}
+      ],
+      trace: {
+        title: "Rujukan: Penghutang Puan Siti — Baki Asal RM12,000",
+        journal: [
+          {side:'Dt', label:'Hutang Lapuk', amount:'RM800', glow:true},
+          {side:'Kt', label:'Penghutang — Puan Siti', amount:'RM800', glow:true}
+        ],
+        ledger: [
+          {name:'Hutang Lapuk', dt:[{label:'Penghutang — Puan Siti', amt:'800', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'800'}]},
+          {name:'Penghutang', dt:[{label:'Baki b/b', amt:'12,000'}], kt:[{label:'Hutang Lapuk', amt:'800', glow:true},{label:'Baki h/b', amt:'11,200'}]}
+        ],
+        tb: [
+          {account:'Penghutang', before:'12,000', afterDt:'11,200', afterKt:'—', glow:true},
+          {account:'Hutang Lapuk', before:'—', afterDt:'800', afterKt:'—', glow:true}
+        ],
+        fs: {
+          income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Hutang Lapuk', amt:'800', glow:true},{label:'Untung Bersih', amt:'29,200'}],
+          balance: [{label:'Aset Semasa', amt:''},{label:'Penghutang', amt:'11,200', glow:true}]
+        },
+        hint: "Hutang Lapuk RM800 dihapuskan terus daripada baki Penghutang asal RM12,000, menghasilkan baki bersih RM11,200 dalam Imbangan Duga Terlaras."
+      }
+    }
+  }]},
+
+  hutangragu: {
+    label:"Hutang Ragu",
+    definisi: {
+      apa: "Peruntukan Hutang Ragu (Provision for Doubtful Debts) ialah ANGGARAN jumlah penghutang sedia ada yang berkemungkinan tidak dapat dikutip pada masa hadapan, walaupun belum disahkan sepenuhnya. Ia berbeza daripada Hutang Lapuk kerana ia hanya jangkaan berdasarkan pengalaman lalu (contohnya peratusan tetap daripada baki penghutang), bukan kepastian.",
+      mengapa: "Prinsip Berhemat sekali lagi menjadi asas — perniagaan perlu bersedia menghadapi kemungkinan sebahagian penghutang gagal membayar, supaya nilai Penghutang di Kunci Kira-kira tidak terlebih nyata (overstated). Hanya PERUBAHAN dalam peruntukan (bukan jumlah penuh) yang menjejaskan Untung Bersih tahun semasa.",
+      poin: [
+        "Peruntukan dikira sebagai peratusan (%) daripada baki Penghutang SELEPAS hutang lapuk dihapuskan.",
+        "Hanya <b>tambahan/pengurangan peruntukan</b> (perbezaan antara peruntukan baharu dan peruntukan sedia ada) direkod sebagai Perbelanjaan/Hasil dalam Penyata Pendapatan.",
+        "Jumlah PENUH peruntukan ditolak daripada baki Penghutang di Kunci Kira-kira untuk mendapatkan 'Baki Bersih Penghutang'."
+      ]
+    },
+    variants:[{
+    key:'default', variantLabel:null,
+    title: "Peruntukan Hutang Ragu (Provision for Doubtful Debts)",
+    formula: "Peruntukan = % × Baki Penghutang (selepas hutang lapuk)",
+    example: "Baki penghutang selepas hutang lapuk RM9,500, kadar 5% → peruntukan diperlukan RM475. Peruntukan sedia ada RM300.<br>Tambahan Perbelanjaan = 475 − 300 = <b>RM175</b>",
+    journal: [
+      {side:'Dt', label:'Perbelanjaan Hutang Ragu', amount:'RM175', glow:true},
+      {side:'Kt', label:'Peruntukan Hutang Ragu', amount:'RM175', glow:true}
+    ],
+    ledger: [
+      {name:'Perbelanjaan Hutang Ragu', dt:[{label:'Peruntukan Hutang Ragu', amt:'175', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'175'}]},
+      {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'475'}], kt:[{label:'Baki b/b', amt:'300'},{label:'Perbelanjaan H.Ragu', amt:'175', glow:true}]}
+    ],
+    tb: [
+      {account:'Peruntukan Hutang Ragu', before:'300', afterDt:'—', afterKt:'475', glow:true},
+      {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'175', afterKt:'—', glow:true}
+    ],
+    fs: {
+      income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'175', glow:true},{label:'Untung Bersih', amt:'29,825'}],
+      balance: [{label:'Penghutang', amt:'9,500'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'475', glow:true},{label:'Baki Bersih Penghutang', amt:'9,025'}]
+    },
+    hint: "Hanya PERUBAHAN peruntukan (RM175) masuk Penyata Pendapatan. Tetapi jumlah PENUH peruntukan (RM475) ditolak daripada Penghutang di Kunci Kira-kira.",
+    quiz: {
+      scenario: "Baki penghutang selepas hutang lapuk RM8,000. Kadar peruntukan hutang ragu 4% (= RM320). Peruntukan sedia ada RM250.",
+      blanks: [
+        {label:'Tambahan Perbelanjaan Hutang Ragu dalam Jurnal', correct:70},
+        {label:'Baki h/b akaun Peruntukan Hutang Ragu di Lejar', correct:320},
+        {label:'Baki Peruntukan Hutang Ragu (Kt) dalam Imbangan Duga Terlaras', correct:320},
+        {label:'Baki Bersih Penghutang dalam Kunci Kira-kira', correct:7680}
+      ],
+      trace: {
+        title: "Rujukan: Penghutang RM8,000 / Kadar 4% / Peruntukan Sedia Ada RM250",
+        journal: [
+          {side:'Dt', label:'Perbelanjaan Hutang Ragu', amount:'RM70', glow:true},
+          {side:'Kt', label:'Peruntukan Hutang Ragu', amount:'RM70', glow:true}
+        ],
+        ledger: [
+          {name:'Perbelanjaan Hutang Ragu', dt:[{label:'Peruntukan Hutang Ragu', amt:'70', glow:true}], kt:[{label:'Baki d/k → P.Pendapatan', amt:'70'}]},
+          {name:'Peruntukan Hutang Ragu', dt:[{label:'Baki h/b', amt:'320'}], kt:[{label:'Baki b/b', amt:'250'},{label:'Perbelanjaan H.Ragu', amt:'70', glow:true}]}
+        ],
+        tb: [
+          {account:'Peruntukan Hutang Ragu', before:'250', afterDt:'—', afterKt:'320', glow:true},
+          {account:'Perbelanjaan Hutang Ragu', before:'—', afterDt:'70', afterKt:'—', glow:true}
+        ],
+        fs: {
+          income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Perbelanjaan Hutang Ragu', amt:'70', glow:true},{label:'Untung Bersih', amt:'29,930'}],
+          balance: [{label:'Penghutang', amt:'8,000'},{label:'(Tolak) Peruntukan Hutang Ragu', amt:'320', glow:true},{label:'Baki Bersih Penghutang', amt:'7,680'}]
+        },
+        hint: "Hanya PERUBAHAN (RM70) masuk Penyata Pendapatan, tetapi jumlah PENUH peruntukan (RM320) ditolak daripada Penghutang RM8,000 di Kunci Kira-kira, menghasilkan baki bersih RM7,680."
+      }
+    }
+  }]},
+
+  pelupusan: {
+    label:"Pelupusan Aset",
+    definisi: {
+      apa: "Pelupusan Aset (Disposal of Asset) berlaku apabila sesuatu aset bukan semasa (contohnya mesin, kenderaan) dijual, ditukar ganti, atau dilupuskan sebelum atau selepas jangka hayat gunanya tamat. Satu Akaun Pelupusan Aset sementara dibuka untuk membandingkan Nilai Buku Bersih aset itu dengan Harga Jualan/Hasil sebenar yang diterima.",
+      mengapa: "Apabila aset dijual, ia perlu dikeluarkan sepenuhnya daripada buku (Kos dan Susut Nilai Terkumpulnya) supaya Kunci Kira-kira hanya memaparkan aset yang masih dimiliki. Perbezaan antara Nilai Buku Bersih dengan hasil jualan sebenar mencerminkan sama ada susut nilai yang dianggarkan sebelum ini adalah tepat, kurang, atau lebih — dan ini diiktiraf sebagai Untung/Rugi Pelupusan dalam Penyata Pendapatan.",
+      poin: [
+        "Jika Harga Jualan &gt; Nilai Buku Bersih → <b>Untung Pelupusan</b> (ditambah kepada Untung Bersih).",
+        "Jika Harga Jualan &lt; Nilai Buku Bersih → <b>Rugi Pelupusan</b> (ditolak daripada Untung Bersih).",
+        "Selepas pelupusan, KEDUA-DUA akaun Kos Aset dan Susut Nilai Terkumpul berkaitan dikeluarkan sepenuhnya daripada Imbangan Duga — hanya untung/rugi bersih sahaja yang kekal dalam rekod."
+      ]
+    },
+    variants:[{
+    key:'default', variantLabel:null,
+    title: "Pelupusan Aset — Mesin Lama",
+    formula: "Untung / (Rugi) Pelupusan = Harga Jualan − Nilai Buku Bersih",
+    example: "Mesin: Kos RM10,000, Susut Nilai Terkumpul RM6,000 → Nilai Buku RM4,000. Dijual tunai RM4,800.<br>Untung Pelupusan = 4,800 − 4,000 = <b>RM800</b>",
+    journal: [
+      {side:'Dt', label:'Akaun Pelupusan Aset (pindah kos)', amount:'RM10,000'},
+      {side:'Kt', label:'Mesin (Kos)', amount:'RM10,000'},
+      {side:'Dt', label:'Susut Nilai Terkumpul — Mesin', amount:'RM6,000'},
+      {side:'Kt', label:'Akaun Pelupusan Aset', amount:'RM6,000'},
+      {side:'Dt', label:'Bank (hasil jualan)', amount:'RM4,800'},
+      {side:'Kt', label:'Akaun Pelupusan Aset', amount:'RM4,800'},
+      {side:'Dt', label:'Akaun Pelupusan Aset (baki)', amount:'RM800', glow:true},
+      {side:'Kt', label:'Untung atas Pelupusan Aset (P&L)', amount:'RM800', glow:true}
+    ],
+    ledger: [
+      {name:'Akaun Pelupusan Aset — Mesin', dt:[{label:'Mesin (Kos)', amt:'10,000'},{label:'Untung dipindah ke P&L', amt:'800', glow:true}], kt:[{label:'Susut Nilai Terkumpul', amt:'6,000'},{label:'Bank (Jualan)', amt:'4,800'}]}
+    ],
+    tb: [
+      {account:'Mesin (Kos)', before:'10,000', afterDt:'—', afterKt:'—', glow:true},
+      {account:'Susut Nilai Terkumpul — Mesin', before:'6,000', afterDt:'—', afterKt:'—', glow:true},
+      {account:'Untung atas Pelupusan Aset', before:'—', afterDt:'—', afterKt:'800', glow:true}
+    ],
+    fs: {
+      income: [{label:'Untung Kasar', amt:'30,000'},{label:'Tambah: Untung Pelupusan Aset', amt:'800', glow:true},{label:'Untung Bersih', amt:'30,800'}],
+      balance: [{label:'Mesin', amt:'Dikeluarkan daripada Kunci Kira-kira', glow:true}]
+    },
+    hint: "Aset yang dilupuskan dikeluarkan SEPENUHNYA daripada Imbangan Duga (kos & susut nilai terkumpulnya). Hanya untung/rugi bersih yang masuk Penyata Pendapatan.",
+    quiz: {
+      scenario: "Kenderaan lama: Kos RM8,000, Susut Nilai Terkumpul RM5,500 (Nilai Buku RM2,500). Dijual tunai RM2,000.",
+      blanks: [
+        {label:'Untung/(Rugi) Pelupusan (masukkan nombor sahaja, tanpa tanda)', correct:500},
+        {label:'Baki Akaun Pelupusan Aset dipindah ke P&L (RM)', correct:500},
+        {label:'Rugi Pelupusan Aset dalam Imbangan Duga Terlaras (Dt, RM)', correct:500},
+        {label:'Kesan ke Untung Bersih (berkurang sebanyak RM)', correct:500}
+      ],
+      trace: {
+        title: "Rujukan: Kenderaan Kos RM8,000 / S.Nilai Terkumpul RM5,500 / Dijual RM2,000",
+        journal: [
+          {side:'Dt', label:'Akaun Pelupusan Aset (pindah kos)', amount:'RM8,000'},
+          {side:'Kt', label:'Kenderaan (Kos)', amount:'RM8,000'},
+          {side:'Dt', label:'Susut Nilai Terkumpul — Kenderaan', amount:'RM5,500'},
+          {side:'Kt', label:'Akaun Pelupusan Aset', amount:'RM5,500'},
+          {side:'Dt', label:'Bank (hasil jualan)', amount:'RM2,000'},
+          {side:'Kt', label:'Akaun Pelupusan Aset', amount:'RM2,000'},
+          {side:'Dt', label:'Rugi atas Pelupusan Aset (P&L)', amount:'RM500', glow:true},
+          {side:'Kt', label:'Akaun Pelupusan Aset (baki)', amount:'RM500', glow:true}
+        ],
+        ledger: [
+          {name:'Akaun Pelupusan Aset — Kenderaan', dt:[{label:'Kenderaan (Kos)', amt:'8,000'}], kt:[{label:'Susut Nilai Terkumpul', amt:'5,500'},{label:'Bank (Jualan)', amt:'2,000'},{label:'Rugi dipindah drpd P&L', amt:'500', glow:true}]}
+        ],
+        tb: [
+          {account:'Kenderaan (Kos)', before:'8,000', afterDt:'—', afterKt:'—', glow:true},
+          {account:'Susut Nilai Terkumpul — Kenderaan', before:'5,500', afterDt:'—', afterKt:'—', glow:true},
+          {account:'Rugi atas Pelupusan Aset', before:'—', afterDt:'500', afterKt:'—', glow:true}
+        ],
+        fs: {
+          income: [{label:'Untung Kasar', amt:'30,000'},{label:'(Tolak) Rugi Pelupusan Aset', amt:'500', glow:true},{label:'Untung Bersih', amt:'29,500'}],
+          balance: [{label:'Kenderaan', amt:'Dikeluarkan daripada Kunci Kira-kira', glow:true}]
+        },
+        hint: "Kerugian RM500 (Nilai Buku RM2,500 − Harga Jualan RM2,000) dipindah ke Penyata Pendapatan sebagai perbelanjaan; Kenderaan dikeluarkan sepenuhnya daripada Kunci Kira-kira."
+      }
+    }
+  }]}
+};
+const TOPIC_ORDER = ['susutnilai','akruan','prabayar','hutanglapuk','hutangragu','pelupusan'];
+
+/* ============================================================
+   RENDER HELPERS
+============================================================ */
+function fmt(n){ return 'RM' + Number(n).toLocaleString('en-MY'); }
+function fmtNum(n){ return Number(n).toLocaleString('en-MY'); }
+function sumAmt(entries){
+  return entries.reduce((acc, e) => acc + (parseFloat(String(e.amt).replace(/,/g,'')) || 0), 0);
+}
+
+function entryMeta(label){
+  // Anggar Tarikh & Folio secara automatik berdasarkan jenis catatan.
+  // Jika label berakhir dengan "b/b" atau "h/b", keluarkan penanda itu daripada
+  // lajur Butir (kerana ia sudah dipaparkan berasingan di lajur Folio).
+  if(/P\.Pendapatan/.test(label)) return {tarikh:'31 Dis', folio:'UR1', butir:'Penyata Pendapatan'};
+  const m = label.match(/^(.*?)\s*(b\/b|h\/b)$/);
+  if(m){
+    const folio = m[2];
+    const tarikh = folio === 'b/b' ? '1 Jan' : '31 Dis';
+    const butir = m[1].trim() || 'Baki';
+    return {tarikh, folio, butir};
+  }
+  return {tarikh:'31 Dis', folio:'JU1'};
+}
+
+function cellsForEntry(entry){
+  if(!entry){
+    return '<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>';
+  }
+  const meta = entryMeta(entry.label);
+  const butir = meta.butir || entry.label;
+  const g = entry.glow ? ' t-glow-cell' : '';
+  return `<td class="${g.trim()}">${meta.tarikh}</td><td class="${g.trim()}" title="${butir}">${butir}</td><td class="t-folio${g}">${meta.folio}</td><td class="t-amt${g}">${entry.amt}</td>`;
+}
+
+function tAccountTable(acc){
+  const maxLen = Math.max(acc.dt.length, acc.kt.length);
+  let bodyRows;
+  if(maxLen === 0){
+    bodyRows = `<tr><td colspan="8" style="text-align:center;font-style:italic;color:var(--ink-faint);padding:10px 4px;">—</td></tr>`;
+  } else {
+    let rows = '';
+    for(let i=0;i<maxLen;i++){
+      rows += `<tr>${cellsForEntry(acc.dt[i])}${cellsForEntry(acc.kt[i])}</tr>`;
+    }
+    bodyRows = rows;
+  }
+  const dtTotal = sumAmt(acc.dt);
+  const ktTotal = sumAmt(acc.kt);
+  const totalRow = `<tr class="t-total-row">
+      <td></td><td></td><td></td><td class="t-amt">${fmtNum(dtTotal)}</td>
+      <td></td><td></td><td></td><td class="t-amt">${fmtNum(ktTotal)}</td>
+    </tr>`;
+  return `<div class="t-account">
+      <h4 class="t-account-title">${acc.name}</h4>
+      <div class="t-table-wrap">
+        <table class="t-account-table">
+          <thead>
+            <tr class="t-dc-row"><th colspan="4">DEBIT</th><th colspan="4">KREDIT</th></tr>
+            <tr class="t-col-row"><th>Tarikh</th><th>Butir</th><th>Folio</th><th class="t-amt-head">Amaun (RM)</th><th>Tarikh</th><th>Butir</th><th>Folio</th><th class="t-amt-head">Amaun (RM)</th></tr>
+          </thead>
+          <tbody>${bodyRows}${totalRow}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderDefinisi(def){
+  if(!def) return '';
+  const poinHtml = (def.poin && def.poin.length) ? `<ul>${def.poin.map(p=>`<li>${p}</li>`).join('')}</ul>` : '';
+  return `<div class="def-box">
+    <span class="def-title">Definisi &amp; Huraian</span>
+    <p style="margin:0 0 10px;"><b>Apakah ia?</b> ${def.apa}</p>
+    <p style="margin:0;"><b>Mengapa perlu dilaraskan?</b> ${def.mengapa}</p>
+    ${poinHtml}
+  </div>`;
+}
+
+function renderStageTabs(uniqueId, v){
+  const gid = uniqueId;
+  const journalHtml = v.journal.map(j =>
+    `<div class="journal-line ${j.side==='Kt'?'credit-line':''}">
+       <span>${j.side}&nbsp;&nbsp;${j.label}</span>
+       <span class="${j.glow?'glow':''}">${j.amount}</span>
+     </div>`).join('');
+
+  const ledgerHtml = `<div class="t-accounts">` + v.ledger.map(acc => tAccountTable(acc)).join('') + `</div>`;
+
+  const tbHtml = `<table class="tb-table">
+    <tr><th>Akaun</th><th>Sebelum</th><th>Selepas (Dt)</th><th>Selepas (Kt)</th></tr>
+    ${v.tb.map(r => `<tr class="${r.glow?'tb-highlight-row':''}">
+      <td>${r.account}${r.before==='—'?' <span style="color:var(--gold);font-size:10px;">(BAHARU)</span>':''}</td>
+      <td class="num">${r.before}</td>
+      <td class="num ${r.glow && r.afterDt!=='—' ? 'glow':''}">${r.afterDt}</td>
+      <td class="num ${r.glow && r.afterKt!=='—' ? 'glow':''}">${r.afterKt}</td>
+    </tr>`).join('')}
+  </table>`;
+
+  const fsHtml = `<div class="fs-cols">
+    <div class="fs-col"><h4>Penyata Pendapatan (petikan)</h4>
+      ${v.fs.income.map(l => `<div class="fs-line ${l.glow?'glow':''}"><span>${l.label}</span><span>${l.amt}</span></div>`).join('')}
+    </div>
+    <div class="fs-col"><h4>Kunci Kira-kira (petikan)</h4>
+      ${v.fs.balance.map(l => `<div class="fs-line ${l.glow?'glow':''}"><span>${l.label}</span><span>${l.amt}</span></div>`).join('')}
+    </div>
+  </div>`;
+
+  return `
+    <div class="stage-tabs" id="${gid}-tabs">
+      <button class="active" data-stage="0"><span class="step-num">①</span>Jurnal</button>
+      <button data-stage="1"><span class="step-num">②</span>Lejar</button>
+      <button data-stage="2"><span class="step-num">③</span>Imbangan Duga</button>
+      <button data-stage="3"><span class="step-num">④</span>Penyata Kewangan</button>
+    </div>
+    <div class="stage-body">
+      <div class="stage-panel active" data-panel="0">
+        <h4 style="margin-top:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-dim);">CATATAN JURNAL PELARASAN</h4>
+        ${journalHtml}
+      </div>
+      <div class="stage-panel" data-panel="1">
+        <h4 style="margin-top:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-dim);">LEJAR (T-AKAUN)</h4>
+        ${ledgerHtml}
+      </div>
+      <div class="stage-panel" data-panel="2">
+        <h4 style="margin-top:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-dim);">IMBANGAN DUGA — SEBELUM vs SELEPAS</h4>
+        ${tbHtml}
+      </div>
+      <div class="stage-panel" data-panel="3">
+        <h4 style="margin-top:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-dim);">PENYATA KEWANGAN</h4>
+        ${fsHtml}
+      </div>
+    </div>
+    <p class="hint">↳ ${v.hint}</p>
+  `;
+}
+
+function wireStageTabs(container){
+  container.querySelectorAll('.stage-tabs').forEach(tabs=>{
+    const body = tabs.nextElementSibling;
+    tabs.querySelectorAll('button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        tabs.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        body.querySelectorAll('.stage-panel').forEach(p=>p.classList.remove('active'));
+        body.querySelector(`[data-panel="${btn.dataset.stage}"]`).classList.add('active');
+      });
+    });
+  });
+}
+
+/* ---- Build Nota panels ---- */
+const notaSubtabs = document.getElementById('notaSubtabs');
+const notaPanels = document.getElementById('notaPanels');
+TOPIC_ORDER.forEach((tid, i) => {
+  const topic = TOPICS[tid];
+  const b = document.createElement('button');
+  b.className = 'subtab' + (i===0?' active':'');
+  b.textContent = topic.label;
+  b.dataset.panel = tid;
+  b.addEventListener('click', ()=>{
+    notaSubtabs.querySelectorAll('.subtab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    notaPanels.querySelectorAll('.note-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('note-'+tid).classList.add('active');
+  });
+  notaSubtabs.appendChild(b);
+
+  const panel = document.createElement('div');
+  panel.className = 'note-panel' + (i===0?' active':'');
+  panel.id = 'note-'+tid;
+  let inner = renderDefinisi(topic.definisi);
+  topic.variants.forEach((v, vi) => {
+    const uid = 'note-'+tid+'-'+v.key;
+    inner += `
+      ${v.variantLabel ? `<div class="variant-heading"><span class="variant-badge ${v.badgeClass||''}">${String.fromCharCode(65+vi)} — ${v.variantLabel}</span></div>` : ''}
+      <h3 style="margin:6px 0 6px;">${v.title}</h3>
+      <div class="formula-box">${v.formula}</div>
+      <div class="example-box"><b>Contoh:</b> ${v.example}</div>
+      ${v.hasCalc ? `
+      <div class="calc">
+        <div class="calc-row">
+          <div class="calc-field"><label>KOS ASET (RM)</label><input type="number" class="calc-kos" value="${v.calcType==='reducing' ? 25000 : 20000}"></div>
+          <div class="calc-field"><label>${v.calcType==='reducing' ? 'SUSUT NILAI TERKUMPUL SEDIA ADA (RM)' : 'NILAI SISA (RM)'}</label><input type="number" class="calc-sisa" value="${v.calcType==='reducing' ? 0 : 2000}"></div>
+          <div class="calc-field"><label>${v.calcType==='reducing' ? 'KADAR % SETAHUN' : 'JANGKA HAYAT (TAHUN)'}</label><input type="number" class="calc-hayat" value="${v.calcType==='reducing' ? 20 : 5}"></div>
+        </div>
+        <div class="calc-result calc-out" data-calc-type="${v.calcType||'straight'}">Susut Nilai/Tahun = RM3,600.00</div>
+      </div>` : ''}
+      <div class="section-label">Aplikasi Penuh — Ikuti Aliran</div>
+      ${renderStageTabs(uid, v)}
+      ${vi < topic.variants.length-1 ? '<hr class="variant-divider">' : ''}
+    `;
+  });
+  inner += `<div class="btn-row"><button class="btn btn-primary" data-goto-latihan="${tid}">Buat Latihan Topik Ini →</button></div>`;
+  panel.innerHTML = inner;
+  notaPanels.appendChild(panel);
+});
+wireStageTabs(notaPanels);
+notaPanels.querySelectorAll('[data-goto-latihan]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    switchView('latihan');
+    document.querySelector(`#latihanSubtabs [data-panel="${btn.dataset.gotoLatihan}"]`)?.click();
+  });
+});
+
+/* Kalkulator Susut Nilai (Nota) — event delegation, works for dynamically inserted calc.
+   Menyokong kedua-dua Kaedah Garis Lurus dan Kaedah Baki Berkurangan. */
+notaPanels.addEventListener('input', (e)=>{
+  if(!e.target.classList.contains('calc-kos') && !e.target.classList.contains('calc-sisa') && !e.target.classList.contains('calc-hayat')) return;
+  const calcBox = e.target.closest('.calc');
+  const outEl = calcBox.querySelector('.calc-out');
+  const calcType = outEl.dataset.calcType;
+  const kos = parseFloat(calcBox.querySelector('.calc-kos').value)||0;
+  const field2 = parseFloat(calcBox.querySelector('.calc-sisa').value)||0;
+  const field3 = parseFloat(calcBox.querySelector('.calc-hayat').value)||1;
+  if(calcType === 'reducing'){
+    const nilaiBukuAwal = kos - field2; // Kos - Susut Nilai Terkumpul Sedia Ada
+    const kadar = field3 / 100;
+    const val = nilaiBukuAwal * kadar;
+    outEl.textContent = 'Susut Nilai Tahun Ini = ' + (field3) + '% × RM' + nilaiBukuAwal.toLocaleString('en-MY',{minimumFractionDigits:2}) + ' = RM' + val.toLocaleString('en-MY',{minimumFractionDigits:2});
+  } else {
+    const val = (kos - field2) / field3;
+    outEl.textContent = 'Susut Nilai/Tahun = RM' + val.toLocaleString('en-MY',{minimumFractionDigits:2});
+  }
+});
+
+/* ---- Build Latihan panels ---- */
+const latihanSubtabs = document.getElementById('latihanSubtabs');
+const latihanPanels = document.getElementById('latihanPanels');
+TOPIC_ORDER.forEach((tid, i) => {
+  const topic = TOPICS[tid];
+  const b = document.createElement('button');
+  b.className = 'subtab' + (i===0?' active':'');
+  b.textContent = topic.label;
+  b.dataset.panel = tid;
+  b.addEventListener('click', ()=>{
+    latihanSubtabs.querySelectorAll('.subtab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    latihanPanels.querySelectorAll('.note-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('lat-'+tid).classList.add('active');
+  });
+  latihanSubtabs.appendChild(b);
+
+  const panel = document.createElement('div');
+  panel.className = 'note-panel' + (i===0?' active':'');
+  panel.id = 'lat-'+tid;
+  let inner = '';
+  topic.variants.forEach((v, vi) => {
+    const uid = 'lat-'+tid+'-'+v.key;
+    const traceData = v.quiz.trace || v; // guna angka soalan kuiz jika disediakan, bukan contoh Nota
+    const blanksHtml = v.quiz.blanks.map((blank, bi) => `
+      <div class="blank-row" data-correct="${blank.correct}">
+        <span class="blank-tag">${['J','L','IDT','PK'][bi]}</span>
+        <span class="blank-label">${blank.label}</span>
+        <div class="blank-input-wrap">
+          <span>RM</span><input type="number" class="blank-input">
+          <span class="blank-feedback"></span>
+        </div>
+      </div>`).join('');
+    inner += `
+      ${v.variantLabel ? `<div class="variant-heading"><span class="variant-badge ${v.badgeClass||''}">${String.fromCharCode(65+vi)} — ${v.variantLabel}</span></div>` : ''}
+      <div class="exercise-box">
+        <div class="exercise-scenario"><b>Senario:</b> ${v.quiz.scenario}</div>
+        ${blanksHtml}
+        <button class="btn btn-primary" data-check="${uid}">Semak Semua Jawapan</button>
+        <div class="exercise-summary" id="summary-${uid}"></div>
+      </div>
+      <div class="section-label">${traceData.title ? traceData.title : 'Rujuk Aliran Penuh (jika perlu bantuan)'}</div>
+      ${renderStageTabs(uid, traceData)}
+      ${vi < topic.variants.length-1 ? '<hr class="variant-divider">' : ''}
+    `;
+  });
+  panel.innerHTML = inner;
+  latihanPanels.appendChild(panel);
+});
+wireStageTabs(latihanPanels);
+
+latihanPanels.addEventListener('click', (e)=>{
+  const uid = e.target.dataset.check;
+  if(!uid) return;
+  const exerciseBox = e.target.closest('.exercise-box');
+  let correctCount = 0;
+  const rows = exerciseBox.querySelectorAll('.blank-row');
+  rows.forEach(row=>{
+    const correct = parseFloat(row.dataset.correct);
+    const input = row.querySelector('.blank-input');
+    const fb = row.querySelector('.blank-feedback');
+    const val = parseFloat(input.value);
+    if(val === correct){
+      fb.textContent = '✓'; fb.className='blank-feedback ok'; correctCount++;
+    } else {
+      fb.textContent = '✗ ('+fmt(correct)+')'; fb.className='blank-feedback bad';
+    }
+  });
+  const summary = document.getElementById('summary-'+uid);
+  summary.style.color = correctCount === rows.length ? 'var(--ok)' : 'var(--cyan)';
+  summary.textContent = `Skor: ${correctCount}/${rows.length} betul.` + (correctCount === rows.length ? ' Cemerlang!' : ' Rujuk aliran penuh di bawah untuk semak semula.');
+});
+
+/* ---- Top-level nav ---- */
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('#topNav button, #bottomNav button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.view===name);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#topNav button, #bottomNav button').forEach(b=>{
+  b.addEventListener('click', ()=>switchView(b.dataset.view));
+});
+
+</script>
+
+</body>
+</html>
